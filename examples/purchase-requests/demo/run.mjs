@@ -239,7 +239,7 @@ async function runLanguage(lang) {
       const content = toolResults.at(-1).content
       let data = null
       try { data = JSON.parse(content) } catch { /* an error text */ }
-      const today = todayIn('UTC')
+      const today = todayIn(m.systemTimezone)
       if (asked) return data?.ok && data.purchaseRequest ? { text: S.answer(data.purchaseRequest, m, today) } : (/not.?found|404/i.test(content) ? { text: S.refuse(asked) } : { text: S.failed(content.slice(0, 120)) })
       if (!data?.ok) return { text: S.failed(content.slice(0, 120)) }
       const latest = [...(data.purchaseRequests ?? [])].sort((a, b) => b.no.localeCompare(a.no))[0]

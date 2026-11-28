@@ -2,7 +2,9 @@
 // Publishes the framework packages (@dsh-bridge/*) to npm — the AI-plane plugins, dsh-core, the protocol and the kits.
 //
 //   node scripts/npm-release.mjs              dry run: packs each package into a temporary folder and checks it (nothing is published)
-//   node scripts/npm-release.mjs --publish    publish every package whose version is not on npm yet (npm login first)
+//   node scripts/npm-release.mjs --publish    publish every package whose version is not on npm yet (npm login first):
+//                                             all of them are packed and checked first; one failure = nothing is published,
+//                                             and publishing stops at the first refusal (dependency order)
 //   node scripts/npm-release.mjs --publish --auth-type=web
 //                                             the same, confirming the second factor in the browser (npm needs 2FA to publish);
 //                                             run it in your own terminal so npm can ask
@@ -43,8 +45,12 @@ if (PUBLISH) {
     process.exit(2)
   }
 }
+// 1) pack and check every package that is not on npm yet; 2) publish only when all of them passed, in dependency order,
+// stopping at the first refusal. A plugin is never published without the dsh-core / protocol version it needs
+// (11-28: dsh-core failed to pack — its workspace link to protocol was missing — and the plugins went out without it).
 let failed = 0
 const OUT = mkdtempSync(join(tmpdir(), 'biz-ai-pack-'))
+const ready = [] // { name, version, filename } in PACKAGES order
 for (const dir of PACKAGES) {
   const cwd = join(ROOT, dir)
   const pkg = JSON.parse(readFileSync(join(cwd, 'package.json'), 'utf8'))
@@ -55,7 +61,13 @@ for (const dir of PACKAGES) {
   try {
     // pnpm packs (it turns workspace: ranges into versions); npm publishes the checked tarball
     const r = sh('pnpm', ['pack', '--pack-destination', OUT, '--json'], cwd)
-    if (r.status !== 0) { failed++; console.error(`✗ ${pkg.name}\n${(r.stdout + r.stderr).trim()}`); continue }
+    if (r.status !== 0) {
+      failed++
+      const out = (r.stdout + r.stderr).trim()
+      console.error(`✗ ${pkg.name}\n${out}`)
+      if (/CANNOT_RESOLVE_WORKSPACE_PROTOCOL/.test(out)) console.error('  → the workspace links are missing: run `pnpm install` (or `pnpm install --offline`) at the repository root first')
+      continue
+    }
     const info = JSON.parse(r.stdout.slice(r.stdout.indexOf('{')))
     const paths = info.files.map((x) => x.path)
     const leaks = paths.filter((p) => /(^|\/)(test|node_modules)\/|(^|\/)\.env/.test(p))
@@ -64,19 +76,26 @@ for (const dir of PACKAGES) {
     const workspace = /workspace:/.test(packed)
     console.log(`${leaks.length || workspace ? '!' : '✓'} ${pkg.name}@${pkg.version}  ${paths.length} files${leaks.length ? `  unexpected: ${leaks.join(', ')}` : ''}${workspace ? '  workspace: range left' : ''}`)
     if (leaks.length || workspace) { failed++; continue }
-    if (PUBLISH) {
-      // in the terminal: npm may ask for the second factor (a code, or the browser with --auth-type=web)
-      const p = spawnSync('npm', ['publish', info.filename, '--access', 'public', ...EXTRA], { cwd: ROOT, stdio: 'inherit', shell: process.platform === 'win32' })
-      if (p.status !== 0) {
-        // stop at the first refusal (the rest would fail the same way); a rerun skips what is already on npm
-        console.error(`✗ ${pkg.name} (npm publish) — stopped; fix the cause above and run the same command again`)
-        failed++
-        break
-      }
-      console.log(`+ ${pkg.name}@${pkg.version}`)
-    }
+    ready.push({ name: pkg.name, version: pkg.version, filename: info.filename })
   } finally {
     for (const f of copied) rmSync(join(cwd, f), { force: true })
+  }
+}
+if (PUBLISH && failed) {
+  console.error(`✗ ${failed} package(s) failed the check above — nothing was published. Fix the cause and run the same command again.`)
+} else if (PUBLISH) {
+  if (!ready.length) console.log('nothing to publish: every package is already on npm')
+  for (const { name, version, filename } of ready) {
+    // in the terminal: npm may ask for the second factor (a code, or the browser with --auth-type=web)
+    const p = spawnSync('npm', ['publish', filename, '--access', 'public', ...EXTRA], { cwd: ROOT, stdio: 'inherit', shell: process.platform === 'win32' })
+    if (p.status !== 0) {
+      // stop at the first refusal: what follows may need this package; a rerun skips what is already on npm
+      const rest = ready.slice(ready.findIndex((x) => x.name === name) + 1).map((x) => x.name)
+      console.error(`✗ ${name} (npm publish) — stopped${rest.length ? `; not published: ${rest.join(', ')}` : ''}. Fix the cause above and run the same command again`)
+      failed++
+      break
+    }
+    console.log(`+ ${name}@${version}`)
   }
 }
 rmSync(OUT, { recursive: true, force: true })

@@ -125,6 +125,8 @@ await gateway.rpc('/assistant', 'message.send', { ticket, agent, text, attachmen
   （画像 `{ kind:'image', mediaType, data, name }`、文書 `{ kind:'document', name, kind2, text, truncated, pageImages? }`）。失敗は `{ ok: false, error, status, details? }`
   （`attachmentErrorStatus`：`attachments_not_allowed` 403、業務システムに届かない `attachment_prepare_failed` 502、ほかは 422）。
 - ファイル名・中身はログに出さない（`summary` は件数・種類・大きさだけ）。文が空なら `DEFAULT_ATTACHMENT_PROMPT`（bridge-assistant も同じ文を使う）。
+  英語・中国語の業務システムでは `attachmentPromptFor(manifest.system.locale)`（`ATTACHMENT_PROMPTS` の ja / en / zh。それ以外の言語は en、
+  無ければ ja）。空の文のまま message.send に渡しても、bridge-assistant がそのアプリケーションの言語で同じ文を入れる。
 - スキャンの PDF（OCR）：業務システムが返した文書の `pageImages`（JPEG のページ、`MAX_SCANNED_PAGES` = 10 まで、形の正しいものだけ）を文書の添付に付けて渡す。
   `labels` には `scannedPages`（枚数）。`imagesSupported === false` のときは `images_not_supported`（`details.reason: 'scanned_pdf'`）。
 
