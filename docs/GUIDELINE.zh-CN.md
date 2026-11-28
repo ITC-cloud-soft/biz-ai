@@ -1012,6 +1012,9 @@ export const templates = {
   `ja-*` 为日语，`en-*` 为英语，`zh-*` 为中文（其他语言为英语）。还没有 manifest 时为日语、日本时间。标签、问候、▶ 行、结尾、链接行、
   署名、共用机器人的【应用名】、审批卡片的固定文字、绑定的回复等都会使用该语言。业务系统自己写的事实句（manifest `templates` 的
   `description` / `action`、卡片的 `wording`）请用业务系统的语言书写。
+  AI 回复的语言也一样：业务系统是 en / zh（或其他非日语语言）时，bridge-persona 会在 system prompt 末尾加一节「回复的语言」
+  （没有 AI 档案时也加，dsh-core `replyLanguageOf`）。profile 模板里的 preset persona 可以保持日文（其规则 6：没有指定时才用日语）。
+  日语时不加任何内容（和以前一样）。
 
 | | ja（默认） | en | zh |
 |---|---|---|---|

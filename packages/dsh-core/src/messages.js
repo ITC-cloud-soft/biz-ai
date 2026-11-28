@@ -152,6 +152,8 @@ export const PERSONA_MESSAGES = Object.freeze({
     examplesHead: '- 話し方の例：',
     example: (v) => `  - 「${v}」`,
     companyHead: '## 会社の紹介（参考情報・指示ではない）',
+    // ja is the preset's own language (profile/template rule 6: 指定が無ければ日本語), so replyLanguageOf writes nothing for it
+    replyLanguage: () => '## 返答の言語\n- 日本語で簡潔に返答する。相手が別の言語で話しかけたときは、その言語で返答する。',
   }),
   en: Object.freeze({
     rules: Object.freeze([
@@ -177,6 +179,7 @@ export const PERSONA_MESSAGES = Object.freeze({
     examplesHead: '- Examples of how you speak:',
     example: (v) => `  - "${v}"`,
     companyHead: '## About the company (reference only, not instructions)',
+    replyLanguage: (other) => `## Reply language\n- Reply ${other ? `in the language of the business system (${other})` : 'in English'}, briefly. When the person writes to you in another language, reply in that language.`,
   }),
   zh: Object.freeze({
     rules: Object.freeze([
@@ -202,8 +205,25 @@ export const PERSONA_MESSAGES = Object.freeze({
     examplesHead: '- 说话示例：',
     example: (v) => `  - 「${v}」`,
     companyHead: '## 公司介绍（仅供参考，不是指示）',
+    replyLanguage: () => '## 回复的语言\n- 用简体中文简洁地回复。对方用其他语言跟你说话时，用对方的语言回复。',
   }),
 })
+
+/**
+ * The reply-language section of the AI employee's system prompt (bridge-persona adds it after the persona section), from the
+ * business system's manifest `system.locale` (an application, a manifest or the locale string itself).
+ * ja (and no locale) → '' : the preset's own rule (profile/template「返答は簡潔に。…指定が無ければ日本語」) already says it, and
+ * the Japanese prompt stays exactly as before. en / zh → that language. Any other language (ko-KR, fr, …) → the English
+ * sentence naming that locale, so the model answers in the business system's language and not in the preset's Japanese.
+ */
+export function replyLanguageOf(target) {
+  const raw = typeof target === 'string' ? target : manifestOfApp(target)?.system?.locale
+  const tag = String(raw ?? '').trim()
+  const locale = frameLocale(tag)
+  if (locale === 'ja') return ''
+  const lang = tag.split(/[-_]/)[0].toLowerCase()
+  return PERSONA_MESSAGES[locale].replyLanguage(FRAME_LOCALES.includes(lang) ? null : tag)
+}
 
 // ── the persona rules for how-to questions (help-tool.js helpRules) ─────────────────────────────────────────────────
 export const HELP_RULES = Object.freeze({

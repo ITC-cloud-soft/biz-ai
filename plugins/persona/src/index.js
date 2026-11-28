@@ -1,5 +1,5 @@
 import {
-  DEFAULT_APPLICATION_ID, cfg, fallbackRegistry, loadSchemastery, localeOf, makeLogger, nicknameOf, onDispose, renderPersona, signatureOf, watchRegistry, whenServices,
+  DEFAULT_APPLICATION_ID, cfg, fallbackRegistry, loadSchemastery, localeOf, makeLogger, nicknameOf, onDispose, renderPersona, replyLanguageOf, signatureOf, watchRegistry, whenServices,
 } from '@dsh-bridge/dsh-core'
 
 /**
@@ -116,7 +116,10 @@ export function apply(ctx, config = {}) {
     let profile = null
     try { profile = app?.aiProfile?.() ?? null } catch { profile = null }
     // 節の言語はそのアプリケーションの manifest の system.locale（ja / en / zh。manifest が無ければ日本語）
-    return renderPersona({ profile, agentId, appName: app?.name ?? '', rules: withRules(), locale: localeOf(app) })
+    const persona = renderPersona({ profile, agentId, appName: app?.name ?? '', rules: withRules(), locale: localeOf(app) })
+    // 返答の言語（en / zh / その他の言語の業務システムだけ。ja は preset の規則 6 のまま＝節は従来どおり）。preset の persona が日本語でも、
+    // 業務システムの言語で答える（プロフィールが無くても出す）
+    return [persona, replyLanguageOf(app)].filter(Boolean).join('\n\n')
   }
 
   function promptFor(assembly) {
