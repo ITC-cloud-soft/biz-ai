@@ -32,7 +32,7 @@ const DAY_MS = 86_400_000
 export function localizedManifest(locale) {
   const m = messagesFor(locale)
   const manifest = structuredClone(loadManifest({ file: MANIFEST_FILE }).manifest)
-  Object.assign(manifest.system, { name: m.systemName, locale: m.systemLocale })
+  Object.assign(manifest.system, { name: m.systemName, locale: m.systemLocale, timezone: m.systemTimezone })
   for (const [type, label] of Object.entries(m.events)) manifest.events[type].label = label
   for (const [id, t] of Object.entries(m.templates)) {
     manifest.templates[id].description = t.description

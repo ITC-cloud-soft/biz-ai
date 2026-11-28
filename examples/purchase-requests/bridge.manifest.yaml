@@ -2,7 +2,8 @@
 # Staff request purchases; their approver decides. A request left waiting for 3 days is brought to the approver in chat
 # (the card with Approve / Reject); the decision is recorded here and the requester is told.
 # No personal data: IDs, roles, rule names, typed template parameters and instructions only.
-# The instance serves this manifest in its own language (src/messages.mjs): names, labels and template texts are replaced.
+# The instance serves this manifest in its own language (src/messages.mjs): names, labels, template texts and the time zone
+# (en UTC, ja Asia/Tokyo, zh Asia/Shanghai) are replaced.
 bridge: 1
 version: 2026-11-28
 system:

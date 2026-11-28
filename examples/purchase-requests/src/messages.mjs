@@ -11,6 +11,7 @@ export const MESSAGES = Object.freeze({
   en: {
     systemName: 'Purchase Requests',
     systemLocale: 'en-US',
+    systemTimezone: 'UTC',
     amount: (n) => `¥${yen(n)}`,
     item: (item, quantity) => `${item} × ${quantity}`,
     days: (n) => `${n} day${n === 1 ? '' : 's'}`,
@@ -46,6 +47,7 @@ export const MESSAGES = Object.freeze({
   ja: {
     systemName: '購買申請',
     systemLocale: 'ja-JP',
+    systemTimezone: 'Asia/Tokyo',
     amount: (n) => `${yen(n)}円`,
     item: (item, quantity) => `${item} × ${quantity}`,
     days: (n) => `${n} 日`,
@@ -81,6 +83,7 @@ export const MESSAGES = Object.freeze({
   zh: {
     systemName: '采购申请',
     systemLocale: 'zh-CN',
+    systemTimezone: 'Asia/Shanghai',
     amount: (n) => `¥${yen(n)}`,
     item: (item, quantity) => `${item} × ${quantity}`,
     days: (n) => `${n} 天`,
