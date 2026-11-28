@@ -190,3 +190,16 @@ test('persona, signature, help rules, link guard and group chat guide follow the
   assert.equal(noticeCard({ title: 't', lines: ['a'], signature: 's', url: 'https://x.test', intent: 'info' }, { locale: 'en' }).link.label, 'View in the web app')
   assert.equal(noticeCard({ title: 't', lines: ['a'], signature: 's', url: 'https://x.test', intent: 'action' }, { locale: 'zh' }).link.label, '打开业务系统处理')
 })
+
+test('replyLanguageOf: en / zh / other languages name the reply language; ja and no locale add nothing', async () => {
+  const { replyLanguageOf, PERSONA_MESSAGES } = await import('../src/index.js')
+  assert.equal(replyLanguageOf(), '')
+  assert.equal(replyLanguageOf('ja-JP'), '')
+  assert.equal(replyLanguageOf(app('ja-JP', 'Asia/Tokyo')), '')
+  assert.equal(replyLanguageOf({ name: 'x' }), '')
+  assert.equal(replyLanguageOf(app('en-US', 'UTC')), PERSONA_MESSAGES.en.replyLanguage(null))
+  assert.match(replyLanguageOf('en'), /^## Reply language\n- Reply in English, briefly\./)
+  assert.match(replyLanguageOf({ system: { locale: 'zh-CN' } }), /^## 回复的语言\n- 用简体中文简洁地回复。/)
+  assert.match(replyLanguageOf('ko-KR'), /^## Reply language\n- Reply in the language of the business system \(ko-KR\), briefly\./)
+  assert.match(PERSONA_MESSAGES.ja.replyLanguage(), /^## 返答の言語\n- 日本語で/)
+})

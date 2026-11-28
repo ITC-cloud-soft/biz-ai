@@ -1028,6 +1028,9 @@ export const templates = {
   設定は要らない）。`ja-*` は日本語、`en-*` は英語、`zh-*` は中国語（それ以外の言語は英語）。manifest がまだ無いときは日本語・日本時間。
   ラベル・あいさつ・▶ の行・結び・リンクの行・署名・共用ボットの【アプリ名】・承認カードの決まった文・連携の返事などが、その言語になる。
   業務システムが書く事実の文（manifest の `templates` の `description` / `action`、カードの `wording`）は業務システムの言語で書く。
+  AI の返答の言語も同じ：bridge-persona が en / zh（とその他の言語）の業務システムでは system prompt の最後に「返答の言語」の節を足す
+  （プロフィールが無くても。dsh-core `replyLanguageOf`）。profile の雛形の persona は日本語のままでよい（規則 6「指定が無ければ日本語」）。
+  ja では何も足さない（従来どおり）。
 
 | | ja（既定） | en | zh |
 |---|---|---|---|

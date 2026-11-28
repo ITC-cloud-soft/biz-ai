@@ -1029,6 +1029,9 @@ Shape (4–6 lines on a smartphone, no emoji; "▶" and the "—" of the signatu
   signature, the 【アプリ名】 prefix of shared bots, the fixed text of the approval card and the account-link replies follow it.
   The fact sentences the business system writes (the manifest `templates` `description` / `action`, the card `wording`) are
   written in the business system's language.
+  So is the AI's reply: for an en / zh (or any other non-Japanese) business system bridge-persona adds a "Reply language"
+  section at the end of the system prompt (also without an AI profile; dsh-core `replyLanguageOf`). The preset persona of the
+  profile template can stay in Japanese (its rule 6: Japanese only when nothing else is specified). For ja nothing is added.
 
 | | ja (default) | en | zh |
 |---|---|---|---|

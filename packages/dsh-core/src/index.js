@@ -51,7 +51,7 @@ export {
 } from './secretary.js'
 export {
   FRAME_LOCALES, DEFAULT_LOCALE, DEFAULT_TIME_ZONE, FRAME_MESSAGES, PERSONA_MESSAGES, ALL_LABELS, frameLocale, frameTimeZone, frameSettingsOf,
-  localeOf, timeZoneOf, messagesOf,
+  localeOf, timeZoneOf, messagesOf, replyLanguageOf,
 } from './messages.js'
 export { createLinkGuard, routePattern, DEFAULT_LINK_REPLACEMENT, linkReplacement } from './link-guard.js'
 export { helpToolSpec, toHelpResult, renderHelp, HELP_RULES_JA, HELP_RULES, helpRules } from './help-tool.js'
