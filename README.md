@@ -28,6 +28,7 @@ The recording is a real run of [`examples/purchase-requests`](examples/purchase-
 [See it in 3 minutes](#see-it-in-3-minutes) (no API key, no chat account) ·
 [Integration skill for AI coding agents](#bring-it-into-your-system-with-the-integration-skill) ·
 [Development guideline](docs/GUIDELINE.en.md) ·
+[Choose the conversation model](docs/MODELS.md) ·
 [Technical guide](docs/slides/manual/biz-assistant-framework-technical-guide.en.md) ·
 [Discussions](https://github.com/ITC-cloud-soft/biz-ai/discussions) ·
 [Issues](https://github.com/ITC-cloud-soft/biz-ai/issues)
