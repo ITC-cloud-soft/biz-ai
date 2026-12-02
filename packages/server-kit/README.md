@@ -1,6 +1,6 @@
 # @dsh-bridge/server-kit
 
-L2 of the Biz Assistant Framework (packages `@dsh-bridge/*`): the Node parts a **business system** uses to implement Bridge protocol v1
+L2 of Biz AI (packages `@dsh-bridge/*`): the Node parts a **business system** uses to implement Bridge protocol v1
 (`packages/protocol/openapi/bridge-v1.yaml`). Generalized from `examples/bridge-demo` of care-ai-native (the native v1
 implementation) and from care-api `src/routes/bridge.mjs` (v1 as aliases of an existing API).
 

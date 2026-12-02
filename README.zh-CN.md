@@ -15,6 +15,10 @@
 它会发现问题，只告诉相关的人，去问批准人，一直跟进到底，就在每位员工自己的聊天工具里。
 拍板的永远是人。它以 DeepSeek Harness（DSH）插件的形式实现。
 
+> DeepSeek 的 dsh-superagent 在 GitHub 仓库上干活；**Biz AI 让 agent 在你公司现有的业务系统里干活**（Bridge v1）。
+
+▶ **[在浏览器里直接看 —— 无需安装](https://biz-ai.myaiportal.net/zh/demo/speaks-first-zh.html)**
+
 ![采购申请卡了 3 天 → 系统只提醒它的审批人，审批人在聊天里一键批准 → 申请人问"我的申请到哪了"，AI 按申请人本人的权限回答](docs/images/speaks-first-zh.gif)
 
 1. **它先开口。** 一份采购申请卡了 3 天，系统只通知它的审批人，消息里带【批准】【驳回】按钮。
@@ -24,6 +28,8 @@
 AI 只负责读和提案，确认、审批、付款都留给人，**这一点由代码保证，不靠提示词**。
 不用重写业务逻辑，只要给业务系统加一座小桥：Bridge v1，配 52 项一致性检查。
 录屏是 [`examples/purchase-requests`](examples/purchase-requests) 在 DSH 上真实运行的结果，用的是脚本模型、模拟聊天和虚构数据。
+
+⭐ **如果觉得有用，请点一下 Star** —— 这能帮其他 DSH 开发者找到它。
 
 [3 分钟跑起来看看](#3-分钟跑起来看看)（不需要 API key，也不需要聊天账号） ·
 [给 AI 编程工具用的集成 skill](#用集成-skill-导入你的系统) ·
@@ -137,9 +143,9 @@ Windows（PowerShell）：`Copy-Item -Recurse biz-ai\docs\skill\biz-assistant-in
 在业务系统的仓库中打开 agent，用你自己的话提出请求即可——skill 会被以下这类请求触发：
 
 ```text
-Integrate Biz Assistant Framework into this system.
-この業務システムに Bizアシスタントを導入して。最初は請求の承認から。
-把 biz assistant framework 导入这个既有系统，先从巡检超期提醒开始。
+Integrate Biz AI into this system.
+この業務システムに Biz AI を導入して。最初は請求の承認から。
+把 Biz AI 导入这个既有系统，先从巡检超期提醒开始。
 ```
 
 来自实践的建议：**从一个业务流程开始**（账单审批、期限逾期……），与现有画面并行运行，然后再逐步扩大。
@@ -299,7 +305,7 @@ server-kit 在查找时应用个人机器人的所有者规则，并且只通过
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | 所有人 | 框架是什么（业务平面 = SoR，AI 平面 = DSH）、系统需要补充什么、L1–L5 分层、事件流、身份、个人机器人与委托（类别、按事件）、多应用 DSH 与按应用的会话、接收人保证（谁来决定、每条发送路径上的防护、fail-closed 设置）、安全与隐私承诺、各 fork |
 | [`docs/GUIDELINE.md`](docs/GUIDELINE.md) | 开发者 | 集成检查清单、快速开始、逐步连接业务系统、扩展点、MUST / SHOULD 规则（AI 秘书文案、各平台注意事项、接收人、群聊、无人值守的委托、发送筛查、配置开关、个人机器人）、测试、版本管理、FAQ、以 CareBilling 为参考 |
 | [`docs/slides/biz-assistant-framework.pptx`](docs/slides/biz-assistant-framework.pptx)（[PDF](docs/slides/biz-assistant-framework.pdf)） | 技术受众 | 用 31 张带演讲者备注的幻灯片介绍框架（由 [`docs/slides/src`](docs/slides/src/README.md) 生成） |
-| [`docs/slides/marketing/biz-assistant-for-executives.pptx`](docs/slides/marketing/biz-assistant-for-executives.pptx)（[PDF](docs/slides/marketing/biz-assistant-for-executives.pdf)） | 管理层 | Bizアシスタント：让任何 IT 系统成为 AI agent / AI 助手，拥有公司名字和性格的 AI 员工出现在每个人的聊天中，23 张幻灯片（由 [`docs/slides/marketing/src`](docs/slides/marketing/src/README.md) 生成） |
+| [`docs/slides/marketing/biz-assistant-for-executives.pptx`](docs/slides/marketing/biz-assistant-for-executives.pptx)（[PDF](docs/slides/marketing/biz-assistant-for-executives.pdf)） | 管理层 | Biz AI：让任何 IT 系统成为 AI agent / AI 助手，拥有公司名字和性格的 AI 员工出现在每个人的聊天中，23 张幻灯片（由 [`docs/slides/marketing/src`](docs/slides/marketing/src/README.md) 生成） |
 | [`docs/slides/manual/biz-assistant-framework-technical-guide.md`](docs/slides/manual/biz-assistant-framework-technical-guide.md)（[PPTX](docs/slides/manual/biz-assistant-framework-technical-guide.pptx) / [PDF](docs/slides/manual/biz-assistant-framework-technical-guide.pdf)） | 客户工程师 | 技术指南（日语，50 张幻灯片 + 详细的 Markdown 版，不含内部名称）：架构、Bridge v1 与 manifest、主要流程、安全承诺、连接 / 构建系统、质量与现状——同时也是官方网站的草稿 |
 | [`docs/skill/biz-assistant-integration`](docs/skill/README.md) | AI 编码 agent | 一个 skill（Claude Code `SKILL.md` + 参考资料），引导 agent 将框架导入新的或既有的业务系统：评估、计划、manifest、hook、事件、一致性 52 / 52、DSH profile、Web 与 BFF、自动任务、完成检查 |
 | [`docs/AI_EMPLOYEE_PROFILE.md`](docs/AI_EMPLOYEE_PROFILE.md) | 开发者 | AI 员工的资料（P1）以及外部连接 / 规则（P2・P3），已实现 |

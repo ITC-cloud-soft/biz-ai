@@ -15,6 +15,10 @@
 気づいて、関係する人にだけ知らせ、承認者に聞き、追いかける。職員一人ひとりのチャットで。
 決めるのは、いつも人。DeepSeek Harness（DSH）のプラグインとして作っています。
 
+> DeepSeek の dsh-superagent は GitHub リポジトリの上で働きます。**Biz AI は、会社の既存の業務システムの中でエージェントを働かせます**（Bridge v1）。
+
+▶ **[ブラウザで見る — インストール不要](https://biz-ai.myaiportal.net/demo/speaks-first-ja.html)**
+
 ![購買申請が 3 日止まっている → システムが承認者にだけ声をかけ、チャットで承認 → 申請者が「どうなった？」と聞くと、本人の権限の範囲で答える](docs/images/speaks-first-ja.gif)
 
 1. **自分から声をかける。** 購買申請が 3 日止まっている。システムがその承認者にだけ［承認］［却下］つきで知らせる。
@@ -24,6 +28,8 @@
 AI は読んで、提案するだけ。確定・承認・支払いは人に残す。**プロンプトではなく、コードで守る**。
 業務ロジックは書き換えない。業務システムに小さなブリッジ（Bridge v1、適合性テスト 52 項目）を足す。
 録画は [`examples/purchase-requests`](examples/purchase-requests) を DSH 上で実際に動かしたもの（台本どおりに答えるモデル・モックのチャット・架空のデータ）。
+
+⭐ **役に立ちそうなら、Star を押してください。** ほかの DSH 開発者が見つけやすくなります。
 
 [3 分で動かしてみる](#3-分で動かしてみる)（API キーもチャットのアカウントも不要） ·
 [AI コーディングツール向けの導入 skill](#導入-skill-で業務システムに組み込む) ·
@@ -140,9 +146,9 @@ Windows（PowerShell）では：`Copy-Item -Recurse biz-ai\docs\skill\biz-assist
 業務システムのリポジトリでエージェントを開き、自分の言葉で頼む — 次のような依頼で skill が使われる：
 
 ```text
-Integrate Biz Assistant Framework into this system.
-この業務システムに Bizアシスタントを導入して。最初は請求の承認から。
-把 biz assistant framework 导入这个既有系统，先从巡检超期提醒开始。
+Integrate Biz AI into this system.
+この業務システムに Biz AI を導入して。最初は請求の承認から。
+把 Biz AI 导入这个既有系统，先从巡检超期提醒开始。
 ```
 
 現場からのヒント：**ひとつの業務から始める**（請求の承認、期限の超過、…）。既存の画面と並べて動かし、それから広げる。
@@ -309,7 +315,7 @@ server-kit は照合時に個人ボットの所有者の規則を適用し、eve
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | 全員 | フレームワークとは何か（業務面 = SoR、AI 面 = DSH）、システムが足すもの、L1–L5 の層、event の流れ、本人確認、個人ボットと委託（分類、event ごと）、複数アプリケーションの DSH とアプリケーションごとのセッション、受信者の保証（誰が決めるか、すべての送信経路のガード、fail closed の設定）、安全とプライバシーの約束、fork |
 | [`docs/GUIDELINE.md`](docs/GUIDELINE.md) | 開発者 | 導入チェックリスト、クイックスタート、業務システムを順につなぐ手順、拡張点、MUST / SHOULD の規則（AI 秘書の文面、プラットフォームごとの注意、受信者、グループ会話、無人の委託、送信前の検査、設定の切替、個人ボット）、テスト、版管理、FAQ、参照実装としてのケアビリング |
 | [`docs/slides/biz-assistant-framework.pptx`](docs/slides/biz-assistant-framework.pptx) ([PDF](docs/slides/biz-assistant-framework.pdf)) | 技術者 | フレームワークを 31 枚のスライドで（発表者ノート付き、[`docs/slides/src`](docs/slides/src/README.md) から生成） |
-| [`docs/slides/marketing/biz-assistant-for-executives.pptx`](docs/slides/marketing/biz-assistant-for-executives.pptx) ([PDF](docs/slides/marketing/biz-assistant-for-executives.pdf)) | 経営層 | Bizアシスタント：あらゆる IT システムを AI エージェント / AI アシスタントに。会社の名前と人柄を持つ AI 社員が、みんなのチャットに。23 枚（[`docs/slides/marketing/src`](docs/slides/marketing/src/README.md) から生成） |
+| [`docs/slides/marketing/biz-assistant-for-executives.pptx`](docs/slides/marketing/biz-assistant-for-executives.pptx) ([PDF](docs/slides/marketing/biz-assistant-for-executives.pdf)) | 経営層 | Biz AI：あらゆる IT システムを AI エージェント / AI アシスタントに。会社の名前と人柄を持つ AI 社員が、みんなのチャットに。23 枚（[`docs/slides/marketing/src`](docs/slides/marketing/src/README.md) から生成） |
 | [`docs/slides/manual/biz-assistant-framework-technical-guide.md`](docs/slides/manual/biz-assistant-framework-technical-guide.md) ([PPTX](docs/slides/manual/biz-assistant-framework-technical-guide.pptx) / [PDF](docs/slides/manual/biz-assistant-framework-technical-guide.pdf)) | 顧客のエンジニア | 技術解説（日本語、50 枚のスライド + 詳しい Markdown 版、社内の名前は含まない）：アーキテクチャ、Bridge v1 と manifest、主な流れ、安全上の約束、システムのつなぎ方 / 作り方、品質と現状 — 公式 Web サイトの原稿も兼ねる |
 | [`docs/skill/biz-assistant-integration`](docs/skill/README.md) | AI コーディングエージェント | 新規または既存の業務システムにフレームワークを組み込む作業へエージェントを導く skill（Claude Code の `SKILL.md` + references）：診断、計画、manifest、hooks、event、適合性テスト 52 / 52、DSH profile、Web と BFF、自動タスク、完了の確認 |
 | [`docs/AI_EMPLOYEE_PROFILE.md`](docs/AI_EMPLOYEE_PROFILE.md) | 開発者 | AI 社員のプロフィール（P1）と外部連携 / 規則（P2・P3）、実装済み |

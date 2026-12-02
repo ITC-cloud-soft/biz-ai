@@ -1,11 +1,11 @@
 ---
 name: biz-assistant-integration
 description: >-
-  Step-by-step guide for bringing the Biz Assistant Framework (Biz Assistant, packages @dsh-bridge/*, repository https://github.com/ITC-cloud-soft/biz-ai)
+  Step-by-step guide for bringing Biz AI (also called the Biz Assistant Framework; packages @dsh-bridge/*, repository https://github.com/ITC-cloud-soft/biz-ai)
   into a business system. Covers both building a new business system on top of the framework and adding a "bridge" to an existing business system
   (the Bridge v1 endpoints, the manifest, each employee's own chat link, recipient rules, a transactional outbox, approvals and reports) so that it works with AI employees,
   and guides the work through assessment → plan → implementation → verification (strict manifest validation, conformance 52 / 52, profile checks).
-  Use it for requests such as "integrate Biz Assistant Framework", "integrate Biz Assistant Framework into an app", "connect Biz Assistant Framework to our existing system",
+  Use it for requests such as "integrate Biz AI", "add Biz AI to our system", "integrate Biz Assistant Framework", "integrate Biz Assistant Framework into an app", "connect Biz Assistant Framework to our existing system",
   "add AI employees to our business system", "make our business system work with AI employees", "implement Bridge v1", "write a manifest", "server-kit hooks",
   "pass the conformance suite", "register in the DSH profile".
 ---

@@ -1,6 +1,6 @@
 # @dsh-bridge/web-kit
 
-React + TypeScript parts for the **business web app** of a system on the Biz Assistant Framework (packages `@dsh-bridge/*`), generalized from
+React + TypeScript parts for the **business web app** of a system on Biz AI (packages `@dsh-bridge/*`), generalized from
 care-ai-native `apps/care-web` (IM bot connection page, self-service SNS linking, notification preferences, platform labels;
 since 2026-10-29 also the administrators' AI employee profile page and the manual renderer).
 A library: no app shell, no router, no icon library, no business branding. Text is Japanese with an override map; colours

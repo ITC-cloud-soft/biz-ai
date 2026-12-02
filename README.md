@@ -15,6 +15,10 @@
 It notices what needs attention, tells only the people concerned, asks the approver and follows up —
 in each employee's own chat. People still decide. Built as plugins for DeepSeek Harness (DSH).
 
+> DeepSeek's dsh-superagent works on a GitHub repository; **Biz AI lets agents work inside your company's existing business systems** (Bridge v1).
+
+▶ **[Watch it in your browser — no install](https://biz-ai.myaiportal.net/en/demo/speaks-first-en.html)**
+
 ![A purchase request waits 3 days: the system messages only its approver, who approves in chat; the requester asks where it is and gets an answer within their own rights](docs/images/speaks-first-en.gif)
 
 1. **It speaks first.** A purchase request has waited 3 days — the system tells its approver, and no one else, with [Approve] [Reject].
@@ -24,6 +28,8 @@ in each employee's own chat. People still decide. Built as plugins for DeepSeek 
 The AI reads and proposes; confirming, approving and paying stay with people — **enforced by code, not prompts**.
 No rewrite of business logic: your system adds a small bridge (Bridge v1, 52 conformance checks).
 The recording is a real run of [`examples/purchase-requests`](examples/purchase-requests) on DSH with a scripted model and a mock chat (fictional data).
+
+⭐ **If this is useful, please click Star** — it helps other DSH developers find it.
 
 [See it in 3 minutes](#see-it-in-3-minutes) (no API key, no chat account) ·
 [Integration skill for AI coding agents](#bring-it-into-your-system-with-the-integration-skill) ·
@@ -128,9 +134,9 @@ With another agent, have it read `SKILL.md` first and the files under `reference
 Open the agent in the business system's repository and ask in your own words — the skill is picked up from requests such as:
 
 ```text
-Integrate Biz Assistant Framework into this system.
+Integrate Biz AI into this system.
 Add AI employees to our billing system; start with invoice approvals.
-Connect this existing app to Biz Assistant, beginning with overdue-inspection reminders.
+Connect this existing app to Biz AI, beginning with overdue-inspection reminders.
 ```
 
 Requests in other languages work the same way; the skill itself is written in English.
@@ -299,7 +305,7 @@ English and Chinese: [`docs/GUIDELINE.en.md`](docs/GUIDELINE.en.md) · [`docs/GU
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | everyone | what the framework is (business plane = SoR, AI plane = DSH), what a system adds, layers L1–L5, the event flow, identity, personal bots and delegation (classes, per event), multi-application DSH and per-application sessions, the recipient guarantees (who decides, the guards on every outbound path, fail-closed settings), safety and privacy promises, the forks |
 | [`docs/GUIDELINE.md`](docs/GUIDELINE.md) | developers | the integration checklist, quick start, connecting a business system step by step, extension points, MUST / SHOULD rules (AI secretary wording, per-platform notes, recipients, group chats, unattended delegation, outbound screening, config switches, personal bots), testing, versioning, FAQ, Care Billing as the reference |
 | [`docs/slides/biz-assistant-framework.pptx`](docs/slides/biz-assistant-framework.pptx) ([PDF](docs/slides/biz-assistant-framework.pdf)) | technical audience | the framework in 31 slides with speaker notes (generated from [`docs/slides/src`](docs/slides/src/README.md)) |
-| [`docs/slides/marketing/biz-assistant-for-executives.pptx`](docs/slides/marketing/biz-assistant-for-executives.pptx) ([PDF](docs/slides/marketing/biz-assistant-for-executives.pdf)) | executives | Biz Assistant: any IT system as an AI agent / AI assistant, AI employees with the company's name and personality in everyone's chat, 23 slides (generated from [`docs/slides/marketing/src`](docs/slides/marketing/src/README.md)) |
+| [`docs/slides/marketing/biz-assistant-for-executives.pptx`](docs/slides/marketing/biz-assistant-for-executives.pptx) ([PDF](docs/slides/marketing/biz-assistant-for-executives.pdf)) | executives | Biz AI: any IT system as an AI agent / AI assistant, AI employees with the company's name and personality in everyone's chat, 23 slides (generated from [`docs/slides/marketing/src`](docs/slides/marketing/src/README.md)) |
 | [`docs/slides/manual/biz-assistant-framework-technical-guide.md`](docs/slides/manual/biz-assistant-framework-technical-guide.md) ([PPTX](docs/slides/manual/biz-assistant-framework-technical-guide.pptx) / [PDF](docs/slides/manual/biz-assistant-framework-technical-guide.pdf)) | customer engineers | the technical guide (Japanese, 50 slides + a detailed Markdown version, no internal names): architecture, Bridge v1 and the manifest, the main flows, the safety promises, connecting / building a system, quality and status — also the draft for the official web site |
 | [`docs/skill/biz-assistant-integration`](docs/skill/README.md) | AI coding agents | a skill in English (Claude Code `SKILL.md` + references) that walks an agent through bringing the framework into a new or an existing business system: assessment, plan, manifest, hooks, events, conformance 52 / 52, DSH profile, web and BFF, automatic tasks, completion checks |
 | [`docs/AI_EMPLOYEE_PROFILE.md`](docs/AI_EMPLOYEE_PROFILE.md) | developers | the AI employee's profile (P1) and the external connectors / rules (P2・P3), implemented |

@@ -1,6 +1,6 @@
 # @dsh-bridge/dsh-core
 
-DSH side core of the Biz Assistant Framework (L3 in `docs/ARCHITECTURE.md`; packages `@dsh-bridge/*`). One DSH can host several business applications;
+DSH side core of Biz AI (L3 in `docs/ARCHITECTURE.md`; packages `@dsh-bridge/*`). One DSH can host several business applications;
 this package knows which application a bot belongs to, talks to each application's Bridge API, keeps delegation tokens per
 application and gives business tool plugins a common SDK. Private, ESM, no runtime dependencies besides
 `@dsh-bridge/protocol` (peer: manifest validation). `@deepseek-ai/schemastery` is used for the plugin config schema when DSH
