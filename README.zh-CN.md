@@ -15,7 +15,7 @@
 它会发现问题，只告诉相关的人，去问批准人，一直跟进到底，就在每位员工自己的聊天工具里。
 拍板的永远是人。它以 DeepSeek Harness（DSH）插件的形式实现。
 
-> DeepSeek 的 dsh-superagent 在 GitHub 仓库上干活；**Biz AI 让 agent 在你公司现有的业务系统里干活**（Bridge v1）。借助 [`plugins/superagent-source`](plugins/superagent-source/README.zh-CN.md)，业务系统的事件也能唤醒 dsh-superagent。
+> DeepSeek 的 dsh-superagent 在 GitHub 仓库上干活；**Biz AI 让 agent 在你公司现有的业务系统里干活**（Bridge v1）。借助 [`plugins/superagent-source`](plugins/superagent-source/README.zh-CN.md)，业务系统的事件也能唤醒 dsh-superagent。手边没有业务系统？[`packages/table-bridge`](packages/table-bridge/README.zh-CN.md) 只用一个配置文件，就把一张数据库表（或一张飞书多维表格）变成一个业务系统。
 
 ▶ **[在浏览器里直接看 —— 无需安装](https://biz-ai.myaiportal.net/zh/demo/speaks-first-zh.html)**
 
@@ -170,6 +170,7 @@ agent 首先从以下路径中选择一条（不明显时会向你展示评估�
 | 你的情况 | 路径 |
 |---|---|
 | 新系统 | 基于 `server-kit` 构建——由你编写业务代码、hook、manifest 和画面 |
+| 只有一张表（SQLite、PostgreSQL 或飞书多维表格） | [`packages/table-bridge`](packages/table-bridge/README.zh-CN.md)：写一个配置文件，不写后端代码 |
 | 既有系统，Node.js，代码可以修改 | 在你的服务器上挂载 `createBridgeApp`，并将 hook 接到你的表和函数 |
 | 既有系统，已有等价的 API | 将 `/bridge/v1` 作为你现有路由的别名提供，只补充缺少的部分 |
 | 既有系统，其他语言 | 实现 `packages/protocol/openapi/bridge-v1.yaml`，并用一致性测试（conformance suite）证明 |
@@ -215,6 +216,7 @@ AI 员工还拥有**公司设定的名字和性格**（昵称、语气、公司�
 | `packages/dsh-core` | `@dsh-bridge/dsh-core` | DSH 侧核心：应用 registry（`bridge-apps` 插件）、业务 API 客户端、委托缓存、会话密钥、tools-sdk、app-switch、AI 秘书话术框架、投递分类 |
 | `packages/gateway` | `@dsh-bridge/gateway` | BFF → DSH 的认证 gateway（`/dsh/*`、launch token、公开 webhook 路径、RPC 允许列表、supervise） |
 | `packages/server-kit` | `@dsh-bridge/server-kit` | 在业务系统中实现 Bridge v1 的 Node 组件。`bridge-effect-report`：从 `bridge_*` 表统计 AI 的使用情况和提案的采纳率（`docs/EFFECT_REPORT.md`） |
+| `packages/table-bridge` | `@dsh-bridge/table-bridge` | 一张表 + 一个配置文件 = 会自己开口的业务系统：状态变化变成事件，审批结果写回那一行，AI 只读提问者有权看的行和列（SQLite 与 PostgreSQL：conformance 52 / 52；飞书多维表格：同样 52 项，但只在其开放 API 的 fake 上通过，尚未在真实租户上验证） |
 | `packages/help` | `@dsh-bridge/help` | 基于业务系统自身的操作手册在 SNS 上回答使用方法的提问：手册解析、索引、对照画面的 CI 检查、按角色检索并附链接 |
 | `packages/web-kit` | `@dsh-bridge/web-kit` | 业务 Web 组件（SNS 绑定、员工自己的机器人、组织 IM 机器人、通知偏好、平台标签、AI 员工的资料页 `AiProfilePage`） |
 | `packages/testing` | `@dsh-bridge/testing` | mock LLM / LINE / iLink / WeCom、隔离的 DSH home 及进程辅助工具 |

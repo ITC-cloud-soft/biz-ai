@@ -75,6 +75,19 @@ importers:
         specifier: ^8.23.1
         version: 8.23.1
 
+  packages/table-bridge:
+    dependencies:
+      '@dsh-bridge/protocol':
+        specifier: workspace:*
+        version: link:../protocol
+      '@dsh-bridge/server-kit':
+        specifier: workspace:*
+        version: link:../server-kit
+    devDependencies:
+      pg:
+        specifier: ^8.23.1
+        version: 8.23.1
+
   packages/telemetry: {}
 
   packages/testing: {}

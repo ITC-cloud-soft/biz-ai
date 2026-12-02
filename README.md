@@ -15,7 +15,7 @@
 It notices what needs attention, tells only the people concerned, asks the approver and follows up —
 in each employee's own chat. People still decide. Built as plugins for DeepSeek Harness (DSH).
 
-> DeepSeek's dsh-superagent works on a GitHub repository; **Biz AI lets agents work inside your company's existing business systems** (Bridge v1). [`plugins/superagent-source`](plugins/superagent-source) lets a business system's events wake dsh-superagent too.
+> DeepSeek's dsh-superagent works on a GitHub repository; **Biz AI lets agents work inside your company's existing business systems** (Bridge v1). [`plugins/superagent-source`](plugins/superagent-source) lets a business system's events wake dsh-superagent too. No business system at hand? [`packages/table-bridge`](packages/table-bridge) turns one database table (or a Feishu Bitable) into one with a single configuration file.
 
 ▶ **[Watch it in your browser — no install](https://biz-ai.myaiportal.net/en/demo/speaks-first-en.html)**
 
@@ -163,6 +163,7 @@ The agent first chooses one of these paths (and shows you the assessment when it
 | your situation | path |
 |---|---|
 | a new system | build it on `server-kit` — you write the business code, hooks, manifest and screens |
+| only a table (SQLite, PostgreSQL or a Feishu Bitable) | [`packages/table-bridge`](packages/table-bridge): one configuration file, no backend code |
 | existing, Node.js, code may change | mount `createBridgeApp` on your server and wire the hooks to your tables and functions |
 | existing, equivalent APIs already exist | serve `/bridge/v1` as aliases of your routes, add only what is missing |
 | existing, another language | implement `packages/protocol/openapi/bridge-v1.yaml` and prove it with the conformance suite |
@@ -212,6 +213,7 @@ business code).
 | `packages/dsh-core` | `@dsh-bridge/dsh-core` | DSH side core: application registry (`bridge-apps` plugin), business API client, delegation cache, session keys, tools-sdk, app-switch, AI secretary framing, delivery classification |
 | `packages/gateway` | `@dsh-bridge/gateway` | BFF → DSH authenticating gateway (`/dsh/*`, launch token, public webhook paths, RPC allow-list, supervise) |
 | `packages/server-kit` | `@dsh-bridge/server-kit` | Node parts for implementing Bridge v1 in a business system; `bridge-effect-report`: how much the AI is used and how often people accept its proposals, from the `bridge_*` tables (`docs/EFFECT_REPORT.md`) |
+| `packages/table-bridge` | `@dsh-bridge/table-bridge` | one table + one configuration file = a business system that speaks first: its status changes become events, approvals are written back to the row, the AI reads only the rows and columns the asker may see (SQLite and PostgreSQL: 52 / 52 conformance checks; Feishu Bitable: the same 52 against a fake of its open API, not yet on a real tenant) |
 | `packages/help` | `@dsh-bridge/help` | answering how-to questions on SNS from the business system's own manual: manual parsing, the index, CI checks against the screens, role-aware search with links |
 | `packages/web-kit` | `@dsh-bridge/web-kit` | business web parts (SNS linking, the employee's own bots, organisation IM bots, notification preferences, platform labels, the AI employee's profile page `AiProfilePage`) |
 | `packages/testing` | `@dsh-bridge/testing` | mock LLM / LINE / iLink / WeCom, isolated DSH home and process helpers |

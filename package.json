@@ -14,7 +14,7 @@
     "test:core": "pnpm --filter @dsh-bridge/dsh-core test",
     "test:gateway": "pnpm --filter @dsh-bridge/gateway test",
     "test:testing": "pnpm --filter @dsh-bridge/testing test",
-    "test:kits": "pnpm -r --if-present --filter ./packages/server-kit --filter ./packages/web-kit test",
+    "test:kits": "pnpm -r --if-present --filter ./packages/server-kit --filter ./packages/web-kit --filter ./packages/table-bridge test",
     "test:plugins": "pnpm -r --if-present --filter \"./plugins/*\" test",
     "test:profile": "pnpm --filter @dsh-bridge/profile test",
     "test:examples": "pnpm -r --if-present --filter \"./examples/*\" test",

@@ -15,7 +15,7 @@
 気づいて、関係する人にだけ知らせ、承認者に聞き、追いかける。職員一人ひとりのチャットで。
 決めるのは、いつも人。DeepSeek Harness（DSH）のプラグインとして作っています。
 
-> DeepSeek の dsh-superagent は GitHub リポジトリの上で働きます。**Biz AI は、会社の既存の業務システムの中でエージェントを働かせます**（Bridge v1）。[`plugins/superagent-source`](plugins/superagent-source) を使えば、業務システムのイベントで dsh-superagent を動かすこともできます。
+> DeepSeek の dsh-superagent は GitHub リポジトリの上で働きます。**Biz AI は、会社の既存の業務システムの中でエージェントを働かせます**（Bridge v1）。[`plugins/superagent-source`](plugins/superagent-source) を使えば、業務システムのイベントで dsh-superagent を動かすこともできます。手元に業務システムがなければ、[`packages/table-bridge`](packages/table-bridge) が設定ファイルひとつで、データベースのテーブル 1 つ（または Feishu の Bitable）を業務システムにします。
 
 ▶ **[ブラウザで見る — インストール不要](https://biz-ai.myaiportal.net/demo/speaks-first-ja.html)**
 
@@ -173,6 +173,7 @@ Integrate Biz AI into this system.
 | あなたの状況 | 進め方 |
 |---|---|
 | 新規システム | `server-kit` の上で作る — 書くのは業務コード、hooks、manifest、画面 |
+| テーブルしかない（SQLite、PostgreSQL、Feishu の Bitable） | [`packages/table-bridge`](packages/table-bridge)：設定ファイルひとつ、バックエンドのコードなし |
 | 既存、Node.js、コードを変えてよい | `createBridgeApp` をサーバーにマウントし、hooks を既存のテーブルと関数につなぐ |
 | 既存、同等の API がすでにある | `/bridge/v1` を既存ルートの別名として提供し、足りないものだけを足す |
 | 既存、別の言語 | `packages/protocol/openapi/bridge-v1.yaml` を実装し、conformance suite（適合性テスト）で確かめる |
@@ -222,6 +223,7 @@ AI 秘書として、規則を変えることはできない）、**長期記憶
 | `packages/dsh-core` | `@dsh-bridge/dsh-core` | DSH 側のコア：アプリケーション registry（`bridge-apps` プラグイン）、業務 API クライアント、委託のキャッシュ、セッションキー、tools-sdk、app-switch、AI 秘書としての枠付け、配信の分類 |
 | `packages/gateway` | `@dsh-bridge/gateway` | BFF → DSH の認証 gateway（`/dsh/*`、launch token、公開 webhook パス、RPC の許可リスト、supervise） |
 | `packages/server-kit` | `@dsh-bridge/server-kit` | 業務システムで Bridge v1 を実装するための Node の部品。`bridge-effect-report`：AI がどれだけ使われ、提案がどれだけ採択されたかを `bridge_*` の表から出す（`docs/EFFECT_REPORT.md`） |
+| `packages/table-bridge` | `@dsh-bridge/table-bridge` | テーブル 1 つ + 設定ファイル 1 つ = 自分から声をかける業務システム：ステータスの変化がイベントになり、承認の結果はその行に書き戻され、AI は聞いた人が見てよい行と列だけを読む（SQLite と PostgreSQL は conformance 52 / 52。Feishu Bitable は同じ 52 項目をオープン API の fake で通過、実テナントでは未確認） |
 | `packages/help` | `@dsh-bridge/help` | SNS での使い方の質問に業務システム自身のマニュアルから答える：マニュアルの解析、索引、画面と突き合わせる CI 検査、役割に応じたリンク付きの検索 |
 | `packages/web-kit` | `@dsh-bridge/web-kit` | 業務 Web の部品（SNS 連携、職員自身のボット、組織の IM ボット、通知の設定、プラットフォームの表示名、AI 社員のプロフィール画面 `AiProfilePage`） |
 | `packages/testing` | `@dsh-bridge/testing` | LLM / LINE / iLink / WeCom のモック、隔離した DSH home とプロセスの補助 |
