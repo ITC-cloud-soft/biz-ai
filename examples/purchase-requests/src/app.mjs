@@ -46,7 +46,7 @@ export async function createPurchaseApp({ serviceToken, bffSecret, orgId = 'exam
   if (!LOCALES.includes(locale)) throw new TypeError(`createPurchaseApp: locale must be one of ${LOCALES.join(', ')}`)
   const m = messagesFor(locale)
   const store = createMemoryStore({ now })
-  const data = { users: new Map(), sessions: new Map(), requests: new Map(), byNo: new Map(), approvals: new Map(), seq: 1040 }
+  const data = { users: new Map(), sessions: new Map(), requests: new Map(), byNo: new Map(), approvals: new Map(), notes: new Map(), seq: 1040 }
   const daysSince = (date) => Math.floor((now().getTime() - date.getTime()) / DAY_MS)
   const employee = (u) => u && { id: u.id, role: u.role, active: u.active }
   const day = (d) => (d ? todayIn('UTC', d) : null)
@@ -240,6 +240,21 @@ export async function createPurchaseApp({ serviceToken, bffSecret, orgId = 'exam
           if (!data.requests.get(String(p.purchaseRequestId))) fail(422, 'purchase_request_not_found')
         },
         async apply(p) { data.requests.get(p.purchaseRequestId).status = 'cancelled' },
+      },
+      // A note an AI agent leaves on a request (for example DeepSeek's dsh-superagent through plugins/superagent-source):
+      // an approver marks it read (accept) or dismisses it (reject); it changes nothing. One note per messageId: a repeat is 409.
+      agent_note: {
+        roles: MANAGERS,
+        async validate(p) {
+          strictKeys(p, ['subjectType', 'subjectId', 'eventId', 'messageId', 'messageKind', 'text'], 'invalid_payload')
+          if (p.subjectType !== 'purchase_request' || typeof p.subjectId !== 'string') fail(400, 'invalid_payload')
+          if (typeof p.messageId !== 'string' || !/^[A-Za-z0-9_.:-]{1,200}$/.test(p.messageId)) fail(400, 'invalid_payload')
+          if (typeof p.text !== 'string' || !p.text.trim() || p.text.length > 4000) fail(400, 'invalid_payload')
+          if (!data.requests.get(p.subjectId)) fail(422, 'purchase_request_not_found')
+          if (data.notes.has(p.messageId)) fail(409, 'duplicate_message')
+          data.notes.set(p.messageId, p.subjectId)
+        },
+        async apply() {},
       },
     },
 

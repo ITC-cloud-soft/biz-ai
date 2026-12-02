@@ -22,6 +22,7 @@ conformance suite: **52 / 52 checks, 0 skipped, 0 known gaps**.
 | approval subject | `purchase_request` with Approve / Reject (one decision closes every card) |
 | AI read tools | `purchase_list_requests`, `purchase_get_request` (one request by number: another employee's is *not found* for staff), `purchase_list_unanswered` (approvers) |
 | AI proposals | `purchase_quantity` (any role; staff for their own requests), `purchase_cancel` (approvers only) — a person accepts or rejects |
+| agent notes | `agent_note` proposals: a note an outside agent leaves on a request (DeepSeek's dsh-superagent through [plugins/superagent-source](../../plugins/superagent-source/README.md)); an approver marks it read or dismisses it, it changes nothing; one per `messageId` (a repeat is 409) |
 | languages | one instance, one language: `locale` `en` / `ja` / `zh` (`src/messages.mjs`) — the served manifest (`system.locale` en-US / ja-JP / zh-CN), the card wording and the replies. The chat frame around them (labels such as `[For your approval]` / 【承認のお願い】 / 【请审批】, the greeting, the reply-code hint, the signature) is the framework's, in the language of the served manifest: no template module, no translation |
 | storage | memory: nothing to install, **nothing survives a restart** |
 | data | fictional only |

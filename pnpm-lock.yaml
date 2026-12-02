@@ -148,6 +148,18 @@ importers:
         specifier: workspace:*
         version: link:../../packages/dsh-core
 
+  plugins/superagent-source:
+    devDependencies:
+      '@dsh-bridge/dsh-core':
+        specifier: workspace:*
+        version: link:../../packages/dsh-core
+      '@dsh-bridge/example-purchase-requests':
+        specifier: workspace:*
+        version: link:../../examples/purchase-requests
+      '@dsh-bridge/server-kit':
+        specifier: workspace:*
+        version: link:../../packages/server-kit
+
   plugins/tools:
     devDependencies:
       '@dsh-bridge/dsh-core':
