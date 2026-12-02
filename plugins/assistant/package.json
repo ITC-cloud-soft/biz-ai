@@ -2,7 +2,7 @@
   "name": "@dsh-bridge/plugin-assistant",
   "version": "0.2.0",
   "license": "Apache-2.0",
-  "description": "DSH Business Bridge plugin bridge-assistant: business-web side panel AI assistant RPC (ticket to delegation, per application x employee x agent sessions, loopback-only)",
+  "description": "Biz AI plugin bridge-assistant: business-web side panel AI assistant RPC (ticket to delegation, per application x employee x agent sessions, loopback-only)",
   "keywords": [
     "biz-assistant",
     "ai-employee",

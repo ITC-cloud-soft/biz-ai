@@ -15,7 +15,7 @@
 它会发现问题，只告诉相关的人，去问批准人，一直跟进到底，就在每位员工自己的聊天工具里。
 拍板的永远是人。它以 DeepSeek Harness（DSH）插件的形式实现。
 
-> DeepSeek 的 dsh-superagent 在 GitHub 仓库上干活；**Biz AI 让 agent 在你公司现有的业务系统里干活**（Bridge v1）。
+> DeepSeek 的 dsh-superagent 在 GitHub 仓库上干活；**Biz AI 让 agent 在你公司现有的业务系统里干活**（Bridge v1）。借助 [`plugins/superagent-source`](plugins/superagent-source/README.zh-CN.md)，业务系统的事件也能唤醒 dsh-superagent。
 
 ▶ **[在浏览器里直接看 —— 无需安装](https://biz-ai.myaiportal.net/zh/demo/speaks-first-zh.html)**
 
@@ -205,7 +205,7 @@ AI 员工还拥有**公司设定的名字和性格**（昵称、语气、公司�
 **长期记忆**（每位员工的偏好和未完成事项、组织的流程、对以往对话的回忆；绝不保存个人信息），并能**基于系统自身的操作手册回答使用方法的提问**，
 附上指向相应画面的链接（详见下文各节）。
 
-本框架提炼自其首个用户——一个护理计费系统（`examples/care-billing/`：只有 manifest 和映射，不含业务代码）。
+本框架提炼自其首个生产用户——一个每天都在使用的业务系统（`examples/care-billing/`：只有 manifest 和映射，不含业务代码）。
 
 ## 目录结构
 
@@ -278,7 +278,7 @@ server-kit 在查找时应用个人机器人的所有者规则，并且只通过
   并对尚未绑定的发送者不经 AI、直接用公开章节（登录、SNS 绑定）回答。
 
 添加方法：[`packages/help/README.md`](packages/help/README.md)、`docs/GUIDELINE.md`（检查清单 #9、b.8）。示例系统附有
-一份小型操作手册（`examples/equipment-inspection/manual`）；CareBilling 的手册有 164 个章节。
+一份小型操作手册（`examples/equipment-inspection/manual`）；首个生产用户的手册有 164 个章节。
 
 ## AI 员工的资料与长期记忆
 
@@ -304,7 +304,7 @@ server-kit 在查找时应用个人机器人的所有者规则，并且只通过
 | 文档 | 面向 | 内容 |
 |---|---|---|
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | 所有人 | 框架是什么（业务平面 = SoR，AI 平面 = DSH）、系统需要补充什么、L1–L5 分层、事件流、身份、个人机器人与委托（类别、按事件）、多应用 DSH 与按应用的会话、接收人保证（谁来决定、每条发送路径上的防护、fail-closed 设置）、安全与隐私承诺、各 fork |
-| [`docs/GUIDELINE.md`](docs/GUIDELINE.md) | 开发者 | 集成检查清单、快速开始、逐步连接业务系统、扩展点、MUST / SHOULD 规则（AI 秘书文案、各平台注意事项、接收人、群聊、无人值守的委托、发送筛查、配置开关、个人机器人）、测试、版本管理、FAQ、以 CareBilling 为参考 |
+| [`docs/GUIDELINE.md`](docs/GUIDELINE.md) | 开发者 | 集成检查清单、快速开始、逐步连接业务系统、扩展点、MUST / SHOULD 规则（AI 秘书文案、各平台注意事项、接收人、群聊、无人值守的委托、发送筛查、配置开关、个人机器人）、测试、版本管理、FAQ、以首个生产用户为参考 |
 | [`docs/slides/biz-assistant-framework.pptx`](docs/slides/biz-assistant-framework.pptx)（[PDF](docs/slides/biz-assistant-framework.pdf)） | 技术受众 | 用 31 张带演讲者备注的幻灯片介绍框架（由 [`docs/slides/src`](docs/slides/src/README.md) 生成） |
 | [`docs/slides/marketing/biz-assistant-for-executives.pptx`](docs/slides/marketing/biz-assistant-for-executives.pptx)（[PDF](docs/slides/marketing/biz-assistant-for-executives.pdf)） | 管理层 | Biz AI：让任何 IT 系统成为 AI agent / AI 助手，拥有公司名字和性格的 AI 员工出现在每个人的聊天中，23 张幻灯片（由 [`docs/slides/marketing/src`](docs/slides/marketing/src/README.md) 生成） |
 | [`docs/slides/manual/biz-assistant-framework-technical-guide.md`](docs/slides/manual/biz-assistant-framework-technical-guide.md)（[PPTX](docs/slides/manual/biz-assistant-framework-technical-guide.pptx) / [PDF](docs/slides/manual/biz-assistant-framework-technical-guide.pdf)） | 客户工程师 | 技术指南（日语，50 张幻灯片 + 详细的 Markdown 版，不含内部名称）：架构、Bridge v1 与 manifest、主要流程、安全承诺、连接 / 构建系统、质量与现状——同时也是官方网站的草稿 |

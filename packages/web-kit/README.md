@@ -1,12 +1,12 @@
 # @dsh-bridge/web-kit
 
 React + TypeScript parts for the **business web app** of a system on Biz AI (packages `@dsh-bridge/*`), generalized from
-care-ai-native `apps/care-web` (IM bot connection page, self-service SNS linking, notification preferences, platform labels;
+the first production user's business web app (IM bot connection page, self-service SNS linking, notification preferences, platform labels;
 since 2026-10-29 also the administrators' AI employee profile page and the manual renderer).
 A library: no app shell, no router, no icon library, no business branding. Text is Japanese with an override map; colours
 are CSS variables.
 
-| part | what | generalized from (care-ai-native) |
+| part | what | generalized from (the first production user) |
 |---|---|---|
 | `ImBotsShell` | settings › IM bot connection: channel list with live `connection.status` pills, main / other groups, one channel's dsh-im SettingsTab, one notice when the gateway itself is down. `mode="admin"` (organisation bots, `excludeBotIds` hides the employees' personal bots) or `mode="personal"` (the employee's own bots through the BFF's personal RPC) | `src/pages/ImBots.tsx` |
 | `ImEmbed`, `ChannelPanel` | the area where dsh-im's vendor settings components render (styles, translator, 「詳細設定」, error boundary) | `src/im/ImEmbed.tsx` |
@@ -82,7 +82,7 @@ const channels = channelDefs(DEFAULT_CHANNELS, {
   `@dsh-bridge/server-kit` serves — and, for the personal WeChat QR, to the BFF (`<weixinBase>/begin | poll | verify | cancel`,
   `DELETE <weixinBase>/identities/{id}`; the BFF checks the bot is the employee's own). `weixinBase: null` hides ①.
   Older snake_case rows (`team_id`, `external_id`, …) are accepted. 404 / 405 / 501 / 503 are shown as 「準備中」.
-- **Personal bots (care-ai-native IM_PERSONAL_BOTS, S1).** `<SnsLinkPage personalChannels={channelDefs(PERSONAL_CHANNELS, loaders)}
+- **Personal bots (S1).** `<SnsLinkPage personalChannels={channelDefs(PERSONAL_CHANNELS, loaders)}
   personalRpc={createPersonalRpc()} />` embeds `ImBotsShell mode="personal"`: the same vendor tabs, but the RPC goes to the
   BFF's `POST /api/me/im/rpc/<channel>` (same envelope), which must enforce the rules (per-channel allowlist, own bots only,
   answers cut to the employee's bots, create-only with registration and rollback, …) — the kit only hides the parts an
@@ -108,8 +108,8 @@ const channels = channelDefs(DEFAULT_CHANNELS, {
   (any subset of `WebKitUi`; icons are semantic `IconName`s such as `'shield'`, `'bell'`, `'trash'` that the host maps to its
   icon set), `classNames={{ steps: 'my-steps', prefRow: styles.prefRow, … }}` (the layout elements, `DEFAULT_CLASS_NAMES`),
   `formatDateTime={(v) => …}`. Without them, styles.css is not needed (import only `im-theme.css` and map `--dbw-*` inside
-  `.dbw-im-embed` to your tokens). ケアビリング's adapter is the reference: care-ai-native `apps/care-web/src/im/webkit.tsx`.
-- **Security rules kept from care-web.** Own connections only (the server enforces it; nothing here names another employee);
+  `.dbw-im-embed` to your tokens). The first production user wires it through one adapter module the same way.
+- **Security rules kept from the first production user.** Own connections only (the server enforces it; nothing here names another employee);
   the employees' personal bots never appear on the administrator's page (`excludeBotIds`); the BFF secret never reaches the browser; vendor styles go
   through constructable stylesheets so the CSP can stay `style-src 'self'`.
 

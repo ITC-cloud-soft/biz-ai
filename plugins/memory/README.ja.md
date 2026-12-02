@@ -68,7 +68,7 @@ DSH 本体（0.2.2-rc.1）に長期記憶のプラグインは無い。近いも
 保存先は DSH のストレージ：記憶は domain `bridge_memory`（table `entries`）、振り返りは `bridge_memory_recall`（table `turns`）。
 アプリケーション ID の無い古い記録は既定のアプリケーション、scope の無い記録は組織の記憶として読む（移行は不要）。
 
-## アプリケーションの設定として使う（例：ケアビリングの care-memory）
+## アプリケーションの設定として使う（例：examples/care-billing で使う設定）
 ```js
 import { createMemoryPlugin } from '@dsh-bridge/plugin-memory'
 const plugin = createMemoryPlugin({

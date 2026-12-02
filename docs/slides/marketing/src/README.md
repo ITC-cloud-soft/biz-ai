@@ -11,8 +11,7 @@ assistant — AI 社員 in every employee's own chat (a change of how work is do
 entering, checking and chasing, to the AI 社員 watching, notifying, asking the right person and drafting while people decide in
 chat). The system adds the bridge — the items on slide 18 (the same list, precisely, is `docs/GUIDELINE.md`「既存の業務システムを
 つなぐ：チェックリスト」) — and Bizアシスタント provides the rest (slide 6). Each person receives only what concerns them, and the
-business system decides who that is (slide 15). A new system can be built the same way. ケアビリング is the proof (implemented,
-running in the demo environment).
+business system decides who that is (slide 15). A new system can be built the same way. The first production user is the proof.
 
 2026-10-30: the AI 社員 has the **name and personality the company sets** (呼び名「さくら」, tone, company introduction,
 personality; always says it is an AI; the rules do not change — slide 12, section 「AI 社員の人柄」), **answers how-to questions**
@@ -41,7 +40,7 @@ The proof, adoption, call to action and IT appendix moved to slides 25–28.
 
 Same visual family as the technical deck `../../biz-assistant-framework.pptx`: theme "DSH Bridge Ink" (dark teal / saffron),
 Yu Gothic UI headings, Meiryo UI body. The motif is one kanji in a coloured circle; the "一日" slides show phone mock-ups in
-the AI 秘書 message style of `care-ai-native/docs/design/IM_MESSAGE_STYLE.md`.
+the AI 秘書 message style used by the first production user.
 
 ## Rebuild
 
@@ -90,7 +89,7 @@ the text being tagged `ja-JP`: the helper `T()` and the title calls set `lang: '
 - The AI 社員 always says it is an AI (signature 「— さくら（… AI 秘書）」); never present it as a person.
   Do not claim that the current system stays exactly as it is or needs no change (「今のシステムはそのまま」) — the bridge is real
   work, sized in the first diagnosis. Building a new system on the same framework is an option, not the headline.
-- Keep claims factual: what the framework and ケアビリング actually do (e.g. recipients decided by the business system, group chats
+- Keep claims factual: what the framework and its first production user actually do (e.g. recipients decided by the business system, group chats
   denied, own chats linked by each employee).
 - Natural business Japanese; no Chinese words (平台・免打扰・插件・会话・推送 …), little katakana jargon.
 - Names, dates, counts and messages are fictional. No real people, no customer data.

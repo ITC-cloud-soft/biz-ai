@@ -16,7 +16,7 @@ DSH の AI 社員が使う業務ツールを、委託 gate 付きで載せる汎
    `POST /bridge/v1/proposals {kind: inspection_reschedule, payload: {equipmentId, dueOn, reason?}}`）。
    設備点検の読み取り（`facility_list_equipment` / `facility_list_overdue`）は manifest から生成される。
 
-業務固有のツール（ケアビリングの請求・記録・計画書・文言チェックなど）はこのプラグインに入れない。各アプリケーションのリポジトリで
+業務固有のツール（請求・記録・計画書・文言チェックなど）はこのプラグインに入れない。各アプリケーションのリポジトリで
 ツールモジュールとして書き、`toolModules` で読み込む。
 
 ## 委託 gate（呼び出しごとの認可。@dsh-bridge/dsh-core の tools-sdk）
@@ -92,6 +92,6 @@ fixture は `test/fixtures/equipment-inspection.manifest.yaml`（架空）。
 
 - 読む操作（access: read）：`POST <paths.connectorRun>` を本人の委託で呼ぶ。業務システムが外部の API を呼び、許可リストの項目だけ返す。
   read のツールが POST してよいのはこの経路だけ（`requestJson(..., { connectorRun: true })`、他の経路は tools-sdk が断る）。
-- 書く操作（access: propose）：提案だけ（v1 は `POST /bridge/v1/proposals` の kind `connector_write`、ケアビリングは承認の依頼）。人が承認してから業務システムが実行する。
+- 書く操作（access: propose）：提案だけ（v1 は `POST /bridge/v1/proposals` の kind `connector_write`、最初の本番利用者は承認の依頼にする）。人が承認してから業務システムが実行する。
 - 引数は操作の入力の形（平らな object）だけ。実行のたびに一覧にまだあるか確かめる（消えた・止めた操作は動かさない）。役割は業務システムが確かめる。
 - AI は接続先の URL・API キー・応答の本文を知らない。

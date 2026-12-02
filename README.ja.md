@@ -15,7 +15,7 @@
 気づいて、関係する人にだけ知らせ、承認者に聞き、追いかける。職員一人ひとりのチャットで。
 決めるのは、いつも人。DeepSeek Harness（DSH）のプラグインとして作っています。
 
-> DeepSeek の dsh-superagent は GitHub リポジトリの上で働きます。**Biz AI は、会社の既存の業務システムの中でエージェントを働かせます**（Bridge v1）。
+> DeepSeek の dsh-superagent は GitHub リポジトリの上で働きます。**Biz AI は、会社の既存の業務システムの中でエージェントを働かせます**（Bridge v1）。[`plugins/superagent-source`](plugins/superagent-source) を使えば、業務システムのイベントで dsh-superagent を動かすこともできます。
 
 ▶ **[ブラウザで見る — インストール不要](https://biz-ai.myaiportal.net/demo/speaks-first-ja.html)**
 
@@ -211,7 +211,7 @@ AI 秘書として、規則を変えることはできない）、**長期記憶
 手順、前の会話の想起。個人情報は残さない）、**システム自身のマニュアルから使い方の質問に答え**、
 該当する画面へのリンクを添える（後述の各節）。
 
-フレームワークは、最初の利用者である介護請求システム（ケアビリング）から切り出した（`examples/care-billing/`：manifest と対応表だけで、
+フレームワークは、最初の本番利用者である、日々使われている業務システムから切り出した（`examples/care-billing/`：manifest と対応表だけで、
 業務コードは含まない）。
 
 ## ディレクトリ構成
@@ -285,7 +285,7 @@ server-kit は照合時に個人ボットの所有者の規則を適用し、eve
   取り除き、まだ連携していない送信者には公開の節（サインイン、SNS 連携）から AI を使わずに答える。
 
 組み込み方：[`packages/help/README.md`](packages/help/README.md)、`docs/GUIDELINE.md`（チェックリスト #9、b.8）。見本のシステムには
-小さなマニュアルがある（`examples/equipment-inspection/manual`）。ケアビリングのマニュアルは 164 節。
+小さなマニュアルがある（`examples/equipment-inspection/manual`）。最初の本番利用者のマニュアルは 164 節。
 
 ## AI 社員のプロフィールと長期記憶
 
@@ -313,7 +313,7 @@ server-kit は照合時に個人ボットの所有者の規則を適用し、eve
 | 文書 | 対象 | 内容 |
 |---|---|---|
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | 全員 | フレームワークとは何か（業務面 = SoR、AI 面 = DSH）、システムが足すもの、L1–L5 の層、event の流れ、本人確認、個人ボットと委託（分類、event ごと）、複数アプリケーションの DSH とアプリケーションごとのセッション、受信者の保証（誰が決めるか、すべての送信経路のガード、fail closed の設定）、安全とプライバシーの約束、fork |
-| [`docs/GUIDELINE.md`](docs/GUIDELINE.md) | 開発者 | 導入チェックリスト、クイックスタート、業務システムを順につなぐ手順、拡張点、MUST / SHOULD の規則（AI 秘書の文面、プラットフォームごとの注意、受信者、グループ会話、無人の委託、送信前の検査、設定の切替、個人ボット）、テスト、版管理、FAQ、参照実装としてのケアビリング |
+| [`docs/GUIDELINE.md`](docs/GUIDELINE.md) | 開発者 | 導入チェックリスト、クイックスタート、業務システムを順につなぐ手順、拡張点、MUST / SHOULD の規則（AI 秘書の文面、プラットフォームごとの注意、受信者、グループ会話、無人の委託、送信前の検査、設定の切替、個人ボット）、テスト、版管理、FAQ、参照実装としての最初の本番利用者 |
 | [`docs/slides/biz-assistant-framework.pptx`](docs/slides/biz-assistant-framework.pptx) ([PDF](docs/slides/biz-assistant-framework.pdf)) | 技術者 | フレームワークを 31 枚のスライドで（発表者ノート付き、[`docs/slides/src`](docs/slides/src/README.md) から生成） |
 | [`docs/slides/marketing/biz-assistant-for-executives.pptx`](docs/slides/marketing/biz-assistant-for-executives.pptx) ([PDF](docs/slides/marketing/biz-assistant-for-executives.pdf)) | 経営層 | Biz AI：あらゆる IT システムを AI エージェント / AI アシスタントに。会社の名前と人柄を持つ AI 社員が、みんなのチャットに。23 枚（[`docs/slides/marketing/src`](docs/slides/marketing/src/README.md) から生成） |
 | [`docs/slides/manual/biz-assistant-framework-technical-guide.md`](docs/slides/manual/biz-assistant-framework-technical-guide.md) ([PPTX](docs/slides/manual/biz-assistant-framework-technical-guide.pptx) / [PDF](docs/slides/manual/biz-assistant-framework-technical-guide.pdf)) | 顧客のエンジニア | 技術解説（日本語、50 枚のスライド + 詳しい Markdown 版、社内の名前は含まない）：アーキテクチャ、Bridge v1 と manifest、主な流れ、安全上の約束、システムのつなぎ方 / 作り方、品質と現状 — 公式 Web サイトの原稿も兼ねる |

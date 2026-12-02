@@ -2,7 +2,7 @@
   "name": "@dsh-bridge/web-kit",
   "version": "0.1.1",
   "license": "Apache-2.0",
-  "description": "React + TypeScript parts for the business web of a DSH Business Bridge system: IM bot connection page shell (dsh-im settings tabs), self-service SNS linking (personal WeChat QR, link codes, own links), notification preferences, platform labels",
+  "description": "React + TypeScript parts for the business web of a Biz AI system: IM bot connection page shell (dsh-im settings tabs), self-service SNS linking (personal WeChat QR, link codes, own links), notification preferences, platform labels",
   "keywords": [
     "biz-assistant",
     "ai-employee",

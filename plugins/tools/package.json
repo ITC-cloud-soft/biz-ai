@@ -2,7 +2,7 @@
   "name": "@dsh-bridge/plugin-tools",
   "version": "0.2.0",
   "license": "Apache-2.0",
-  "description": "DSH Business Bridge plugin bridge-tools: delegation gate, manifest-generated read tools, propose-tool registration and automatic-task proposal restrictions",
+  "description": "Biz AI plugin bridge-tools: delegation gate, manifest-generated read tools, propose-tool registration and automatic-task proposal restrictions",
   "keywords": [
     "biz-assistant",
     "ai-employee",

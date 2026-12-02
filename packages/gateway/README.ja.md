@@ -58,7 +58,7 @@ http.createServer(async (req, res) => {
 | `BRIDGE_BFF_SECRET` | 業務 API と共有する BFF 専用の秘密（`x-bff-secret`） | `CARE_BFF_SECRET` |
 | `BRIDGE_DSH_WORKSPACE` | supervise する DSH の作業ディレクトリ（既定 `<DSH_HOME>/workspace`） | `CARE_DSH_WORKSPACE` |
 
-旧名はケアビリング（最初の利用者）の BFF との互換のため（`ENV_ALIASES`）。supervise する DSH の環境に旧名が必要なら
+旧名は最初の本番利用者の BFF との互換のため（`ENV_ALIASES`）。supervise する DSH の環境に旧名が必要なら
 `launchTokenFromEnv(env, { childEnv: { CARE_API_URL: ... } })` で足す。launch token の優先順は `DSH_LAUNCH_LOG` → `DSH_SUPERVISE=1` →
 `DSH_LAUNCH_TOKEN`。どれも無く `DSH_URL` も無ければ `gatewayOptionsFromEnv` は `null`（BFF は `/dsh` を 503 `dsh_gateway_not_configured` にする）。
 

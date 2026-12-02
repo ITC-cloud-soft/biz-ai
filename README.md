@@ -15,7 +15,7 @@
 It notices what needs attention, tells only the people concerned, asks the approver and follows up —
 in each employee's own chat. People still decide. Built as plugins for DeepSeek Harness (DSH).
 
-> DeepSeek's dsh-superagent works on a GitHub repository; **Biz AI lets agents work inside your company's existing business systems** (Bridge v1).
+> DeepSeek's dsh-superagent works on a GitHub repository; **Biz AI lets agents work inside your company's existing business systems** (Bridge v1). [`plugins/superagent-source`](plugins/superagent-source) lets a business system's events wake dsh-superagent too.
 
 ▶ **[Watch it in your browser — no install](https://biz-ai.myaiportal.net/en/demo/speaks-first-en.html)**
 
@@ -201,7 +201,7 @@ AI secretary, never able to change the rules), **long-term memory** (each employ
 procedures, recall of earlier conversations; personal data is never kept) and **answers how-to questions from the system's own
 manual** with a link to the right screen (sections below).
 
-The framework was extracted from its first user, a care-billing system (`examples/care-billing/`: manifest and mapping only, no
+The framework was extracted from its first production user, a business system in daily use (`examples/care-billing/`: manifest and mapping only, no
 business code).
 
 ## Layout
@@ -276,7 +276,7 @@ system's own manual** — never from the model's guesses — with **the URL of t
   before the answer leaves, and answers a sender that is not linked yet from the public sections (sign-in, SNS linking) without the AI.
 
 How to add it: [`packages/help/README.md`](packages/help/README.md), `docs/GUIDELINE.md` (checklist #9, b.8). The sample system has a
-small manual (`examples/equipment-inspection/manual`); Care Billing's (the reference system) has 164 sections.
+small manual (`examples/equipment-inspection/manual`); the first production user's has 164 sections.
 
 ## The AI employee's profile and long-term memory
 
@@ -304,7 +304,7 @@ English and Chinese: [`docs/GUIDELINE.en.md`](docs/GUIDELINE.en.md) · [`docs/GU
 | document | for | what |
 |---|---|---|
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | everyone | what the framework is (business plane = SoR, AI plane = DSH), what a system adds, layers L1–L5, the event flow, identity, personal bots and delegation (classes, per event), multi-application DSH and per-application sessions, the recipient guarantees (who decides, the guards on every outbound path, fail-closed settings), safety and privacy promises, the forks |
-| [`docs/GUIDELINE.md`](docs/GUIDELINE.md) | developers | the integration checklist, quick start, connecting a business system step by step, extension points, MUST / SHOULD rules (AI secretary wording, per-platform notes, recipients, group chats, unattended delegation, outbound screening, config switches, personal bots), testing, versioning, FAQ, Care Billing as the reference |
+| [`docs/GUIDELINE.md`](docs/GUIDELINE.md) | developers | the integration checklist, quick start, connecting a business system step by step, extension points, MUST / SHOULD rules (AI secretary wording, per-platform notes, recipients, group chats, unattended delegation, outbound screening, config switches, personal bots), testing, versioning, FAQ, the first production user as the reference |
 | [`docs/slides/biz-assistant-framework.pptx`](docs/slides/biz-assistant-framework.pptx) ([PDF](docs/slides/biz-assistant-framework.pdf)) | technical audience | the framework in 31 slides with speaker notes (generated from [`docs/slides/src`](docs/slides/src/README.md)) |
 | [`docs/slides/marketing/biz-assistant-for-executives.pptx`](docs/slides/marketing/biz-assistant-for-executives.pptx) ([PDF](docs/slides/marketing/biz-assistant-for-executives.pdf)) | executives | Biz AI: any IT system as an AI agent / AI assistant, AI employees with the company's name and personality in everyone's chat, 23 slides (generated from [`docs/slides/marketing/src`](docs/slides/marketing/src/README.md)) |
 | [`docs/slides/manual/biz-assistant-framework-technical-guide.md`](docs/slides/manual/biz-assistant-framework-technical-guide.md) ([PPTX](docs/slides/manual/biz-assistant-framework-technical-guide.pptx) / [PDF](docs/slides/manual/biz-assistant-framework-technical-guide.pdf)) | customer engineers | the technical guide (Japanese, 50 slides + a detailed Markdown version, no internal names): architecture, Bridge v1 and the manifest, the main flows, the safety promises, connecting / building a system, quality and status — also the draft for the official web site |

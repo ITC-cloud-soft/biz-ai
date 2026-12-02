@@ -1,8 +1,8 @@
 # @dsh-bridge/server-kit
 
 L2 of Biz AI (packages `@dsh-bridge/*`): the Node parts a **business system** uses to implement Bridge protocol v1
-(`packages/protocol/openapi/bridge-v1.yaml`). Generalized from `examples/bridge-demo` of care-ai-native (the native v1
-implementation) and from care-api `src/routes/bridge.mjs` (v1 as aliases of an existing API).
+(`packages/protocol/openapi/bridge-v1.yaml`). Generalized from the first production user's native v1 implementation
+and from its existing API, where v1 is served as aliases.
 
 The business keeps its own tables, users, sessions and rules. The kit gives it every `/bridge/v1` endpoint, the access gate,
 link codes, delegations, the transactional event outbox with the manifest's per-type payload whitelist, notification
@@ -141,7 +141,7 @@ Every hook receives `ctx = { db, t, emitEvent, now, lock? }`: `t` is the store t
 Options besides hooks: `roles: { reportReaders, reportRunners, proposalReviewers, admins }` (defaults: the report audience,
 `admin`, the report readers, `admin`; `admins` edit the AI employee's profile), `aiProfile` (false: no profile routes), `attachments` (false: no attachment routes; `{ defaultRoles, limits, pdfText, ocr }`), `personalBotPlatforms` (default `PERSONAL_BOT_PLATFORMS`: every dsh-im channel whose bots can be
 created per employee — slack, line, teams, telegram, discord, weixin, whatsapp, wecom, wecom-app, qq, dingtalk, feishu, matrix; not email
-(notify-only), not iMessage; the same list as ケアビリング's care-api. Pass a narrower list to opt a channel out; `wechat` is read as
+(notify-only), not iMessage; the same list as the first production user's API. Pass a narrower list to opt a channel out; `wechat` is read as
 `weixin`), `linkGlobalMaxFailures` (1000 / 10 min), `now` (tests), `log`.
 
 The `kit` object (also passed to every route handler as `kit`): `store`, `manifest`, `emitEvent(t, event)`, `tx(fn)`,
@@ -181,7 +181,7 @@ The `kit` object (also passed to every route handler as `kit`): `store`, `manife
 
 ## An existing API: aliases instead of a rewrite
 
-A system that already serves the Bridge operations under other paths maps them (the care-api way):
+A system that already serves the Bridge operations under other paths maps them (the first production user's way):
 
 ```js
 import { aliasTableFromOpenApi, camelRows, registerAliasRoutes } from '@dsh-bridge/server-kit'

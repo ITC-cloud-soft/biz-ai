@@ -7,7 +7,7 @@ application and gives business tool plugins a common SDK. Private, ESM, no runti
 provides it.
 
 The core carries **no business-system names**: no default application id, no environment variable names, no route table other
-than Bridge v1. What the first user (ケアビリング) needed before it moved to v1 is an explicit compatibility profile,
+than Bridge v1. What the first production user needed before it moved to v1 is an explicit compatibility profile,
 `@dsh-bridge/dsh-core/compat/care-billing-paths` (see "Compatibility profile" below).
 
 ## Modules
@@ -27,7 +27,7 @@ than Bridge v1. What the first user (ケアビリング) needed before it moved 
 | `secretary` | `frameMessage`, `frameAiText`, `noticeCard`, `signatureOf`, `greetingAt`, `intentLabels(locale)`, `frameLabels(locale)`, `askLine`, `labelled`, `INTENT_LABELS` (ja), `HELP_LABEL`, ... | IM wording frame: 【ご報告】/【対応のお願い】/【至急】/【承認のお願い】/【ご相談】/【定時のご報告】/【ご案内】 (the last: an answer to a how-to question, intent `info`; intents `info` / `action` / `urgent` / `approval` / `consult`; `intentOfHead` maps a head back), greeting by the time of day in a time zone, signature **`— <アプリ名> AI 秘書`** (`— AI 秘書` without a name; plugins pass `app.name`), with the AI employee's nickname **`— <呼び名>（<アプリ名> AI 秘書）`** (`signatureOf(name, nickname, { locale })`). Every function takes `locale` (`ja` / `en` / `zh`, default `ja`) and, where it greets, `timeZone` (default `Asia/Tokyo`) — see [The frame's language and time zone](#the-frames-language-and-time-zone). `SECRETARY_LABEL_RE` and `intentOfHead` recognise the labels of all three languages |
 | `messages` | `frameSettingsOf(app \| manifest)`, `localeOf`, `timeZoneOf`, `frameLocale`, `frameTimeZone`, `messagesOf(locale)`, `replyLanguageOf(app \| manifest \| locale)` (the reply-language section bridge-persona adds for a non-Japanese business system; `''` for ja), `FRAME_MESSAGES`, `PERSONA_MESSAGES`, `HELP_RULES`, `FRAME_LOCALES`, `DEFAULT_LOCALE` (`ja`), `DEFAULT_TIME_ZONE` (`Asia/Tokyo`), `ALL_LABELS` | the words of the frame in ja / en / zh (one table per language: labels, greetings, ▶ line, notes, link lead and labels, signature, app prefix, link replacement, group chat guide, persona section, help rules) and where the language and the time zone come from: the application's manifest `system.locale` / `system.timezone` |
 | `persona` / `ai-profile` | `renderPersona`, `nicknameOf`, `profileForAgent`, `FIXED_RULES`, `TONE_TEXT`, `appSignature(app, agentId?)`, `appNickname`, `createAiProfileHolder`, `AI_PROFILE_REFRESH_SECONDS` (60) | the AI employee's profile (docs/AI_EMPLOYEE_PROFILE.md): the system prompt section (fixed rules first, then the persona as settings that cannot override them, the company as reference; `renderPersona({ ..., locale })` writes it in ja / en / zh — the language the AI is told to speak); the holder per application reads `paths.aiProfile` (`GET /bridge/v1/ai-profile`, etag / 304, a failure or a profile failing `validateAiProfile` keeps the previous value, 404 or no path = none). `app.aiProfile()` is synchronous (the last profile or null), `registry.refreshAiProfiles()` |
-| `connectors` | `createConnectorCatalogHolder`, `normalizeCatalogEntry`, `connectorPath`, `isConnectorRunPath`, `connectorToolName`, `CONNECTOR_REFRESH_SECONDS` (60) | the external connectors' catalog (docs/AI_EMPLOYEE_PROFILE.md §3): `paths.connectorCatalog` (`GET /bridge/v1/connectors/catalog`, etag / 304, 404 = none), `paths.connectorRun` (the only POST a read tool may make: `requestJson(..., { method: 'POST', connectorRun: true })` on that path), `paths.connectorPropose` (v1: `/bridge/v1/proposals` kind `connector_write`; ケアビリング: its own propose route) |
+| `connectors` | `createConnectorCatalogHolder`, `normalizeCatalogEntry`, `connectorPath`, `isConnectorRunPath`, `connectorToolName`, `CONNECTOR_REFRESH_SECONDS` (60) | the external connectors' catalog (docs/AI_EMPLOYEE_PROFILE.md §3): `paths.connectorCatalog` (`GET /bridge/v1/connectors/catalog`, etag / 304, 404 = none), `paths.connectorRun` (the only POST a read tool may make: `requestJson(..., { method: 'POST', connectorRun: true })` on that path), `paths.connectorPropose` (v1: `/bridge/v1/proposals` kind `connector_write`; a compat application: its own propose route) |
 | `outbound` | `isGroupConversation`, `groupChatPolicy`, `GROUP_CHAT_GUIDE`, `groupChatGuide(locale)`, `screenOutboundText`, `ROLE_WORDS`, `HEALTH_WORDS` | what may leave the AI to IM (N1b): a conversation whose `conversationKind` is not `direct` is a group (default policy `deny`; the tools gate refuses business tools there, bridge-identity answers only `GROUP_CHAT_GUIDE`「業務の内容は個別チャットでお尋ねください。」); `screenOutboundText(text, {allowedUrlPrefixes})` → `{ok, reasons}` flags amounts (円 / ¥), honorific person names (漢字・カタカナ + 様 / さん / 氏 …, role words allowed), contacts (phone, postal code, e-mail), URLs outside the allowed prefixes, too long / empty text, health words (`HEALTH_WORDS`: general terms for illnesses, symptoms, medication, vital signs, hospital visits and a body temperature like 37.5℃; `healthWords` replaces the list, `[]` switches it off) — reason codes only, never the matched text. Callers replace the whole text by a fixed template (no partial redaction) |
 | `delivery` | `classifyDeliveryError`, `DEFAULT_PLATFORM_PRIORITY`, `NOTIFY_ONLY_PLATFORMS`, `MAX_REQUEST_PLATFORMS` | why an IM send failed (WeChat context expired, bad target, bot offline, quota) and the default platform order |
 | `runtime` | `cfg`, `makeLogger`, `whenServices`, `onDispose`, `openDomain`, `loadSchemastery`, `backoffDelay`, `normalizeText`, `objectSchema` | Cordis helpers shared by the plugins |
@@ -197,7 +197,7 @@ Slack, LINE and Teams stay **one bot = one window per application**.
 
 ## Compatibility profile: `compat/care-billing-paths`
 
-ケアビリング, the first user, ran on its own `/api/ai/*` routes and `CARE_*` environment variables before it served `/bridge/v1`.
+The first production user ran on its own `/api/ai/*` routes and `CARE_*` environment variables before it served `/bridge/v1`.
 Those defaults are **not** part of the core; they are available, clearly named, for deployments that still need them:
 
 ```js
@@ -210,12 +210,12 @@ import {
 In the profile: `bridge-apps` → `compat: [care-billing-paths]` registers the path profiles `legacy` / `care-billing-legacy` and
 also accepts the old service names `ctx.careIdentity` / `ctx.careAssistant`.
 
-| before (care-ai-native `packages/bridge-dsh`) | now |
+| before (the first production user's own bridge package) | now |
 |---|---|
 | `legacyRegistry()` (care-billing, `CARE_API_URL` / `CARE_SERVICE_TOKEN`, `/api/ai/*`, default URL `http://127.0.0.1:8788`) | core: `fallbackRegistry({ id, apiUrl, serviceToken, envFallback, defaultBaseUrl, paths })`; compat: `careBillingRegistry()` (alias `legacyRegistry`) |
 | `LEGACY_PATHS`, `paths: legacy` | compat: `CARE_BILLING_PATHS` (alias `LEGACY_PATHS`); `paths: legacy` after `enableCareBillingPaths()` / `compat: [care-billing-paths]` |
 | `DEFAULT_APPLICATION_ID = 'care-billing'` | `'default'`; compat: `CARE_BILLING_APPLICATION_ID` |
-| `singleApplicationRegistry(api)` → care-billing / ケアビリング / care-api / care / legacy paths | → `default` / v1 paths (options override); compat: `careBillingSingleApplicationRegistry(api)` |
+| `singleApplicationRegistry(api)` → care-billing / care-api / care / legacy paths | → `default` / v1 paths (options override); compat: `careBillingSingleApplicationRegistry(api)` |
 | `createCareApi`, `CareApiError` (main entry) | compat only; core `createBusinessApi` has no env fallback, label `business API` |
 | tools-sdk `toolKind: 'care tools'`, deny hint naming `個人設定 › SNS 連携（自分の分）` | `'business tools'`, generic hint; compat: `CARE_BILLING_DENY_HINTS` |
 | plugin services `careIdentity` / `careAssistant` | `bridgeIdentity` / `bridgeAssistant` (+ old names with `compat: [care-billing-paths]`) |

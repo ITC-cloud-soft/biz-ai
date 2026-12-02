@@ -2,7 +2,7 @@
   "name": "@dsh-bridge/plugin-events",
   "version": "0.2.0",
   "license": "Apache-2.0",
-  "description": "DSH Business Bridge plugin bridge-events: per-application event cursors, dispatch to DSH plugins and auto-tasks, manifest playbook deployment",
+  "description": "Biz AI plugin bridge-events: per-application event cursors, dispatch to DSH plugins and auto-tasks, manifest playbook deployment",
   "keywords": [
     "biz-assistant",
     "ai-employee",
