@@ -103,7 +103,7 @@ PASS  [en] 2 the approver taps Approve → recorded in the business system … �
 PASS  [en] 3a the requester asks → purchase_list_requests with the requester's own delegation → …
 PASS  [en] 3b another staff member asks about the same request → … "not found" for them (404) → the AI says it cannot see it
 
-── the conversation (en) ──
+── the conversation (en; greetings and dates in the system's time zone, UTC) ──
   · [business system] PR-1041 has waited 3 days
   Approver ← system: [Action needed] Purchase request waiting
   Approver ← system: [For your approval] Purchase request

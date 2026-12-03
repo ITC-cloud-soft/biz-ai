@@ -42,6 +42,9 @@ same way (about 2 minutes, about 900 MB; a global DSH you may have is not touche
 npm install --prefix .dsh-cli/0.2.2-rc.1 --no-audit --no-fund @deepseek-ai/dsh@0.2.2-rc.1
 ```
 
+Already ran `pnpm demo:en` (or `zh` / `ja`, or `pnpm e2e`)? Then this copy is there: skip the `npm install` line and only set
+`DSH_BIN` below.
+
 Recent npm versions list install scripts they did not run (`allow-scripts`). The steps on this page work without them.
 
 Tell the profile installer where that CLI is (`DSH_BIN`; `profile/scripts/install.mjs` uses it instead of a `dsh` on `PATH`). Set it
@@ -66,7 +69,7 @@ node packages/table-bridge/demo/run.mjs --keep
 ```
 
 It creates a SQLite file with a `requests` table (fictional rows), serves it as a *Bridge v1* system on `http://127.0.0.1:8787` with
-`packages/table-bridge/examples/requests.table-bridge.yaml`, plays one approval, and **keeps running**. The last lines are what you need:
+`packages/table-bridge/examples/requests.table-bridge.yaml`, plays one approval, and **keeps running**. It ends like this:
 
 ```
 Still running on http://127.0.0.1:8787. The service token for a DSH / curl: <service token>
@@ -207,6 +210,11 @@ Events carry ids and status values only, never the row's title.
 In the same chat, ask for example "Which requests are mine?". The AI calls `request_list` with a *delegation* for amy: it sees only
 the rows of the rule `staff: ["assignee = :userId", "requester = :userId"]` and only the columns of `read.columns`. A row of someone
 else is "not found". The AI can never approve anything.
+
+Then ask it to change something, e.g. "Propose marking request 4 as done". It calls `request_propose_status`: that only creates a
+*proposal*; the row does not change. A reviewer decides it (table-bridge has no web screens, so in this trial from terminal C):
+`node packages/table-bridge/demo/try.mjs proposals`, then `node packages/table-bridge/demo/try.mjs accept <id>` (or `reject <id>`).
+Only an accepted proposal is written into the row.
 
 ## 10. Optional: an approval card
 

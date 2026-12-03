@@ -42,6 +42,8 @@ pnpm install
 npm install --prefix .dsh-cli/0.2.2-rc.1 --no-audit --no-fund @deepseek-ai/dsh@0.2.2-rc.1
 ```
 
+已经跑过 `pnpm demo:zh`（或 `en` / `ja`、`pnpm e2e`）？那这份副本已经在了：跳过上面的 `npm install`，只设置下面的 `DSH_BIN`。
+
 较新的 npm 会列出它没有执行的安装脚本（`allow-scripts`）。本页的步骤不需要这些脚本。
 
 告诉 profile 安装脚本 CLI 在哪里（`DSH_BIN`；`profile/scripts/install.mjs` 会优先用它，而不是 `PATH` 上的 `dsh`）。下面用到的**每个终端**
@@ -66,7 +68,7 @@ node packages/table-bridge/demo/run.mjs --keep
 ```
 
 它会创建一个带 `requests` 表（虚构数据）的 SQLite 文件，用 `packages/table-bridge/examples/requests.table-bridge.yaml` 把它作为
-*Bridge v1* 系统在 `http://127.0.0.1:8787` 上提供，演示一次审批，然后**保持运行**。最后几行就是你需要的：
+*Bridge v1* 系统在 `http://127.0.0.1:8787` 上提供，演示一次审批，然后**保持运行**。结尾是这样的：
 
 ```
 Still running on http://127.0.0.1:8787. The service token for a DSH / curl: <service token>
@@ -195,6 +197,10 @@ node packages/table-bridge/demo/try.mjs link amy
 
 在同一个聊天里问，例如 "Which requests are mine?"。AI 会带着 amy 的*委托*调用 `request_list`：只能看到规则
 `staff: ["assignee = :userId", "requester = :userId"]` 允许的行，以及 `read.columns` 里的列。别人的行一律"不存在"。AI 永远不能审批。
+
+再让它改点什么，例如 "Propose marking request 4 as done"。它会调用 `request_propose_status`：这只会生成一条*提案*，那一行不会变。
+由审核人决定（table-bridge 没有网页，所以这次在终端 C 里）：`node packages/table-bridge/demo/try.mjs proposals`，再
+`node packages/table-bridge/demo/try.mjs accept <id>`（或 `reject <id>`）。只有被采纳的提案才会写进那一行。
 
 ## 10. 可选：审批卡片
 

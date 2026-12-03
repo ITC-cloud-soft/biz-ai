@@ -100,7 +100,7 @@ PASS  [zh] 2 the approver taps Approve → recorded in the business system … �
 PASS  [zh] 3a the requester asks → purchase_list_requests with the requester's own delegation → …
 PASS  [zh] 3b another staff member asks about the same request → … "not found" for them (404) → the AI says it cannot see it
 
-── 对话 (zh) ──
+── 对话 (zh; 问候和日期按系统的时区 Asia/Shanghai) ──
   · [业务系统] PR-1041 已经等了 3 天
   审批人 ← 系统: 【请处理】采购申请待审批
   审批人 ← 系统: 【请审批】采购申请

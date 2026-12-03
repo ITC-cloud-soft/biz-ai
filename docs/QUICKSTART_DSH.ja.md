@@ -41,6 +41,8 @@ pnpm install
 npm install --prefix .dsh-cli/0.2.2-rc.1 --no-audit --no-fund @deepseek-ai/dsh@0.2.2-rc.1
 ```
 
+もう `pnpm demo:ja`（または `en` / `zh`、`pnpm e2e`）を動かした？ それならこのコピーはもうある：上の `npm install` は飛ばし、下の `DSH_BIN` だけ設定する。
+
 新しい npm は、実行しなかったインストールスクリプトを一覧にする（`allow-scripts`）。このページの手順はそれらなしで動く。
 
 profile のインストーラーに CLI の場所を教える（`DSH_BIN`。`profile/scripts/install.mjs` は `PATH` の `dsh` よりこちらを使う）。以下で使う
@@ -65,7 +67,7 @@ node packages/table-bridge/demo/run.mjs --keep
 ```
 
 `requests` 表（架空のデータ）を持つ SQLite ファイルを作り、`packages/table-bridge/examples/requests.table-bridge.yaml` で *Bridge v1* の
-システムとして `http://127.0.0.1:8787` に公開し、承認を 1 回演じてから**動いたままになる**。必要なのは最後の数行：
+システムとして `http://127.0.0.1:8787` に公開し、承認を 1 回演じてから**動いたままになる**。最後はこう出る：
 
 ```
 Still running on http://127.0.0.1:8787. The service token for a DSH / curl: <service token>
@@ -201,6 +203,11 @@ node packages/table-bridge/demo/try.mjs link amy
 同じチャットで、たとえば「Which requests are mine?」と聞く。AI は amy の*委託*で `request_list` を呼ぶ：見えるのは規則
 `staff: ["assignee = :userId", "requester = :userId"]` が許す行と、`read.columns` の列だけ。ほかの人の行は「見つからない」。AI が承認する
 ことは決してない。
+
+次に変更を頼んでみる。たとえば「Propose marking request 4 as done」。AI は `request_propose_status` を呼ぶが、作られるのは*提案*だけで、
+行は変わらない。決めるのはレビュー役（table-bridge には Web 画面がないので、今回は端末 C から）：
+`node packages/table-bridge/demo/try.mjs proposals` のあと `node packages/table-bridge/demo/try.mjs accept <id>`（または `reject <id>`）。
+採択された提案だけが行に書き込まれる。
 
 ## 10. 任意：承認カード
 

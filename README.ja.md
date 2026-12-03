@@ -101,7 +101,7 @@ PASS  [ja] 2 the approver taps Approve → recorded in the business system … �
 PASS  [ja] 3a the requester asks → purchase_list_requests with the requester's own delegation → …
 PASS  [ja] 3b another staff member asks about the same request → … "not found" for them (404) → the AI says it cannot see it
 
-── 会話 (ja) ──
+── 会話 (ja; あいさつと日付はシステムのタイムゾーン Asia/Tokyo) ──
   · [業務システム] PR-1041 が 3 日止まっている
   承認者 ← システム: 【対応のお願い】購買申請の判断待ち
   承認者 ← システム: 【承認のお願い】購買申請
