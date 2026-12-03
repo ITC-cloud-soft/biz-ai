@@ -35,7 +35,7 @@ AI 只负责读和提案，确认、审批、付款都留给人，**这一点由
 
 - **不用另外搭东西。** agent、模型、聊天工具的连接，都来自 DSH 和它的插件。Biz AI 只补业务上的部分：
   提问的人是谁、发生了什么、该告诉谁、谁来审批、AI 能读什么。
-- **要什么装什么。** 每个能力是一个独立的插件（`dsh plugin add`）：先只装通知，再加审批，准备好了再让 AI 回答问题。
+- **要什么装什么。** 每个能力是一个独立的插件，装哪些写在你的 DSH profile 里：先只装通知，再加审批，准备好了再让 AI 回答问题。
   见[最小插件组合](docs/QUICKSTART_DSH.zh-CN.md#最小插件组合)。
 - **业务系统说了算。** 数据、规则和决定都留在你的系统里。AI 只按提问者本人的权限读数据，只能提议。
 
@@ -49,7 +49,7 @@ LangChain、Dify 这类工具帮你从零造一个 agent 和它的工具；Biz A
 | [**biz-ai-agent**](https://github.com/ITC-cloud-soft/biz-ai-agent) | Biz AI，再加上按个人权限回答公司文档问题的能力，以及让 AI 编程工具照着做出新 agent 的 skill |
 | 可选 | [`superagent-source`](plugins/superagent-source/README.zh-CN.md)：让业务事件唤醒 DeepSeek 的 dsh-superagent · [`table-bridge`](packages/table-bridge/README.zh-CN.md)：一张数据库表 + 一个 YAML = 一个业务系统 |
 
-<details>
+<details open>
 <summary><b>本仓库里常见的词</b></summary>
 
 | 词 | 意思 |
@@ -102,6 +102,7 @@ PASS  [zh] 3b another staff member asks about the same request → … "not foun
 
 ── 对话 (zh) ──
   · [业务系统] PR-1041 已经等了 3 天
+  审批人 ← 系统: 【请处理】采购申请待审批
   审批人 ← 系统: 【请审批】采购申请
       申请编号: PR-1041 · 物品: 笔记本支架 × 2 · 金额: ¥12,800 · 已等待: 3 天
       [批准] [驳回] [在业务系统中查看详情]

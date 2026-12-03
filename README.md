@@ -36,7 +36,7 @@ The recording is a real run of [`examples/purchase-requests`](examples/purchase-
 
 - **Nothing extra to run.** The agent, the models and the chat connections come from DSH and its plugins. Biz AI adds only
   the business parts: who the person is, what happened, who must be told, who approves, what the AI may read.
-- **Take what you need.** Each capability is its own plugin (`dsh plugin add`): notifications first, approvals next, AI
+- **Take what you need.** Each capability is its own plugin, listed in your DSH profile: notifications first, approvals next, AI
   answers when you are ready — see the [minimum plugin sets](docs/QUICKSTART_DSH.md#minimum-plugin-sets).
 - **Your system stays in charge.** It keeps the data, the rules and the decisions. The AI reads with the asker's own rights
   and can only propose.
@@ -51,7 +51,7 @@ already runs and the DSH you already use, and makes those systems' permissions a
 | [**biz-ai-agent**](https://github.com/ITC-cloud-soft/biz-ai-agent) | Biz AI plus answers from company documents with each person's permissions, and a skill that lets an AI coding tool build a new agent |
 | optional | [`superagent-source`](plugins/superagent-source): business events wake DeepSeek's dsh-superagent · [`table-bridge`](packages/table-bridge): one database table + one YAML file = a business system |
 
-<details>
+<details open>
 <summary><b>Words used in this repository</b></summary>
 
 | word | meaning |
@@ -105,6 +105,7 @@ PASS  [en] 3b another staff member asks about the same request → … "not foun
 
 ── the conversation (en) ──
   · [business system] PR-1041 has waited 3 days
+  Approver ← system: [Action needed] Purchase request waiting
   Approver ← system: [For your approval] Purchase request
       Request: PR-1041 · Item: Laptop stand × 2 · Amount: ¥12,800 · Waiting: 3 days
       [Approve] [Reject] [View details in the web app]
