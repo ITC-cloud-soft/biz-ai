@@ -299,7 +299,7 @@ business code).
 | `plugins/reader` | `@dsh-bridge/plugin-reader` | `bridge-reader`: scanned documents the business system could not read (images, PDFs without a text layer) — page images from `GET /bridge/v1/document-reads`, transcribed by the image-reading model one page per request (no conversation), the text back to `POST .../result` (`docs/DOCUMENT_READS.md`) |
 | `plugins/superagent-source` | `@dsh-bridge/plugin-superagent-source` | `superagent-bridge-source`: a `bridge` Source kind for DeepSeek's dsh-superagent — a Bridge v1 business system's events wake the proactive agent the way GitHub and Feishu do; replies go back as proposals a person reviews |
 | `profile/` | `@dsh-bridge/profile` | DSH product profile template, `install.mjs`, automatic task template format |
-| `vendor/` | `@care/dsh-im`, `@care/dsh-auto-tasks`, `@care/dsh-proactive` | forks of the DSH IM / auto-tasks / proactive plugins (own npm setup, see each `FORK.md`) |
+| `vendor/` | `@care/dsh-im`, `@care/dsh-auto-tasks`, `@care/dsh-proactive` | forks of the DSH IM / auto-tasks / proactive plugins (own npm setup, see each `FORK.md`). `@care/` is only their package scope (not on npm; `install.mjs` installs them from here); the dsh-im fork keeps the upstream entry id `xmanrui-dsh-im` so DSH's IM screens keep working |
 | `examples/` | | `leave-requests` (the smallest system: one file, no database), `purchase-requests` (a system that speaks first: the request that waited 3 days reaches its approver in chat; en / ja / zh), `equipment-inspection` (a sample business system on server-kit), `care-billing` (the first user's manifest) |
 | `docs/` | | `GUIDELINE.md`, `ARCHITECTURE.md`, slides |
 

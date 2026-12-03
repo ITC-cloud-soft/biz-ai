@@ -71,9 +71,12 @@ node packages/table-bridge/demo/run.mjs --keep
 Still running on http://127.0.0.1:8787. The service token for a DSH / curl: <service token>
   ...
 Change rows in <folder>/requests.db with any SQLite client and watch the events. Ctrl+C to stop.
+Saved for demo/try.mjs (terminal C: env, link, add, pending): <repository>/packages/table-bridge/demo/.work/keep.json
 ```
 
-この端末は開いたままにし、**service token** と **`requests.db` のパス**を控える。デモの人は `alex`（admin）、`morgan`（manager）、
+この端末は開いたままにする。**ここから写すものはない：** URL・service token・`requests.db` のパスは
+`packages/table-bridge/demo/.work/keep.json`（git の対象外、Ctrl+C で消える）に保存され、手順 6・8・10 で
+`packages/table-bridge/demo/try.mjs` が読む。デモの人は `alex`（admin）、`morgan`（manager）、
 `amy` と `sam`（staff）で、パスワードはすべて `demo-password`（デモ専用）。実行のたびにファイルと token は新しくなり、Ctrl+C でファイルは消える。
 
 ## 4. profile を隔離した DSH home に入れる（端末 B）
@@ -104,24 +107,26 @@ node profile/scripts/install.mjs --source packages/table-bridge/dsh-profile --ho
 
 ## 6. DSH を起動する（端末 B）
 
-`<service token>` を手順 3 の値に置き換える。作業ディレクトリは home にする（DSH は作業ディレクトリの `.env` も読むので、リポジトリの
-直下では起動しない）。
+2 行目が、動いているデモ（手順 3）の service token を `try.mjs env` で取り出す。貼り付けるものはない。作業ディレクトリは home に
+する（DSH は作業ディレクトリの `.env` も読むので、リポジトリの直下では起動しない）。
 
 ```sh
 # bash
 cd .dsh-home-quickstart
+eval "$(node ../packages/table-bridge/demo/try.mjs env)"
 DSH_HOME="$PWD" DSH_AGENTS_HOME="$PWD/agents" BRIDGE_DSH_WORKSPACE="$PWD/workspace" \
-TABLE_BRIDGE_SERVICE_TOKEN=<service token> \
 node "$DSH_BIN" --profile bridge --no-open --host 127.0.0.1 --port 3280 --public-url http://127.0.0.1:3280/
 ```
 
 ```powershell
 # PowerShell
 cd .dsh-home-quickstart
+node ..\packages\table-bridge\demo\try.mjs env --ps | Invoke-Expression
 $env:DSH_HOME = "$PWD"; $env:DSH_AGENTS_HOME = "$PWD\agents"; $env:BRIDGE_DSH_WORKSPACE = "$PWD\workspace"
-$env:TABLE_BRIDGE_SERVICE_TOKEN = "<service token>"
 node $env:DSH_BIN --profile bridge --no-open --host 127.0.0.1 --port 3280 --public-url http://127.0.0.1:3280/
 ```
+
+デモ（手順 3）を起動し直すと token が変わる。そのときは DSH を止めて、上の行をもう一度実行する。
 
 初回の起動は 1〜2 分かかる。そのあと DSH は 1 行だけ表示する：`dsh web: http://127.0.0.1:3280/?token=…`。
 
@@ -167,30 +172,22 @@ WeChat・企業微信のボット・QQ・WhatsApp・Matrix も同じ画面にあ
 ## 8. チャットのアカウントを連携し、最初の通知を受け取る（端末 C）
 
 誰に何を知らせるかは業務システムが決める。業務システムが自分の Telegram アカウントを知るのは、本人のログインで発行した一度きりのコードで
-連携したあとだけ。table-bridge には Web の画面がないので、**amy**（staff）として API でコードを発行する：
+連携したあとだけ。table-bridge には Web の画面がないので、`try.mjs` が **amy**（staff）として API にサインインし、コードを発行する
+（リポジトリの直下で。bash でも PowerShell でも同じ 1 行）：
 
 ```sh
-# bash (curl)
-curl -s -c .dsh-home-quickstart/tb-cookies.txt -H "content-type: application/json" \
-  -d '{"loginId":"amy","password":"demo-password"}' http://127.0.0.1:8787/api/auth/login
-curl -s -b .dsh-home-quickstart/tb-cookies.txt -X POST http://127.0.0.1:8787/bridge/v1/me/link-codes
+node packages/table-bridge/demo/try.mjs link amy
 ```
 
-```powershell
-# PowerShell
-$null = Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8787/api/auth/login -ContentType application/json -Body '{"loginId":"amy","password":"demo-password"}' -SessionVariable tb
-Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8787/bridge/v1/me/link-codes -WebSession $tb
-```
-
-応答には 6 桁の `code` があり、10 分間有効。
+6 桁のコードが出る。10 分間、1 回だけ有効。
 
 1. Telegram で自分のボットを開き、**Start** を押して `link 123456`（自分のコード。`連携 123456` でもよい）を送る。ボットは
    「Your account is linked…」と返す（見本のシステムの言語は英語）。それまでは、何を送っても連携の案内だけが返る。1 つのチャットの
    アカウントは 1 人にだけ連携できる。
-2. ここで、自分のアプリがふだん行うことをする：amy に新しい依頼を割り当てる（表への普通の SQL。同じ 1 行が bash でも PowerShell でも動く）：
+2. ここで、自分のアプリがふだん行うことをする：amy に新しい依頼を割り当てる（`try.mjs` がデモの表に普通の SQL で 1 行書く）：
 
    ```sh
-   node -e 'const{DatabaseSync}=require(`node:sqlite`);new DatabaseSync(process.argv[1]).prepare(`insert into requests (title, status, assignee, requester, updated_at) values (?, ?, ?, ?, ?)`).run(`Try the chat`,`open`,`amy`,`sam`,new Date().toISOString());console.log(`row added`)' '<requests.db のパス>'
+   node packages/table-bridge/demo/try.mjs add amy
    ```
 
 3. 10 秒ほどで（table-bridge は 2 秒ごとに表を比べ、DSH は 5 秒ごとにイベントを読む）、規則 `when: { status: open }, notify: assignee`
@@ -207,11 +204,11 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8787/bridge/v1/me/link-code
 
 ## 10. 任意：承認カード
 
-承認カードは承認者（`admin`・`manager`）に届き、申請者には届かない。**別の** Telegram アカウントを `morgan` として連携し（手順 8 を
-`"loginId":"morgan"` で）、依頼 1 を承認待ちにする：
+承認カードは承認者（`admin`・`manager`）に届き、申請者には届かない。**別の** Telegram アカウントを `morgan` として連携し
+（`node packages/table-bridge/demo/try.mjs link morgan` のあと、そのアカウントから `link <コード>`）、依頼 1 を承認待ちにする：
 
 ```sh
-node -e 'const{DatabaseSync}=require(`node:sqlite`);new DatabaseSync(process.argv[1]).prepare(`update requests set status = ?, updated_at = ? where id = ?`).run(`pending_approval`,new Date().toISOString(),1);console.log(`row updated`)' '<requests.db のパス>'
+node packages/table-bridge/demo/try.mjs pending 1
 ```
 
 morgan のチャットにボタン付きの承認カードが届き、判断はその行に書き戻される（`approved` / `rejected`）。
@@ -228,6 +225,11 @@ profile はフレームワークの bundle をすべて入れる（`profile/temp
 | **通知だけ** | `xmanrui-dsh-im` — `@care/dsh-im`（*dsh-im の fork*、`vendor/dsh-im`：各チャット）· `bridge-apps` — `@dsh-bridge/dsh-core`（どの業務システムか、その URL・token・ボット）· `bridge-identity` — `@dsh-bridge/plugin-identity`（連携コード。連携済みの人だけ通す）· `bridge-events` — `@dsh-bridge/plugin-events`（`GET /bridge/v1/events` を読む）· `bridge-notify` — `@dsh-bridge/plugin-notify`（宛先を業務システムに聞いて送る） | 不要 |
 | **+ チャットで承認** | 上記 + `bridge-approvals` — `@dsh-bridge/plugin-approvals`（ボタン付きの承認カード。判断を業務システムに返す） | 不要 |
 | **+ 本人の権限で AI が答える** | 上記 + `bridge-tools` — `@dsh-bridge/plugin-tools`（*委託*の関門、手書きのツールと提案のツール）+ `bridge-apps` の `generateTools: true`（*manifest* から読み取りツールを生成）+ AI 社員のプリセット（`cordis.patch.yml` の `business-assistant`） | 必要 |
+
+**見慣れない 2 つの名前について。** `xmanrui-dsh-im` は元の dsh-im プラグインの項目 id（先頭は原作者の名前）です。fork はこれを
+そのまま使い、DSH の IM 設定画面と設定済みのボットがそのまま動くようにしています。`@care/…` は `vendor/` にある 3 つの fork の
+パッケージ名の接頭辞にすぎません。npm には公開しておらず、`install.mjs` がこのリポジトリから入れます。どちらも別に入れたり
+設定したりするものではありません。
 
 同じ profile の任意の bundle：`bridge-assistant`（業務 Web の中の AI パネル）、`bridge-memory`（長期記憶）、`bridge-persona`（AI 社員の
 プロフィール）、`bridge-reader`（スキャン文書の読み取り）、`dsh-proactive`（定時報告）、`dsh-auto-tasks`（自動タスク）。

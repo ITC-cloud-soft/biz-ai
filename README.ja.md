@@ -307,7 +307,7 @@ AI 秘書として、規則を変えることはできない）、**長期記憶
 | `plugins/persona` | `@dsh-bridge/plugin-persona` | `bridge-persona`：業務システムから取る AI 社員のプロフィール（`GET /bridge/v1/ai-profile`：呼び名、口調、会社紹介、人柄、経歴）を、固定の規則の後に system prompt の節として入れる |
 | `plugins/reader` | `@dsh-bridge/plugin-reader` | `bridge-reader`：業務システムが読めなかったスキャン文書（画像、テキスト層のない PDF）— `GET /bridge/v1/document-reads` からページ画像を受け取り、画像を読むモデルで 1 リクエストに 1 ページずつ書き起こし（会話なし）、テキストを `POST .../result` に返す（`docs/DOCUMENT_READS.md`） |
 | `profile/` | `@dsh-bridge/profile` | DSH product profile の雛形、`install.mjs`、自動タスクの雛形の形式 |
-| `vendor/` | `@care/dsh-im`, `@care/dsh-auto-tasks`, `@care/dsh-proactive` | DSH の IM / auto-tasks / proactive プラグインの fork（独自の npm 構成、各 `FORK.md` を参照） |
+| `vendor/` | `@care/dsh-im`, `@care/dsh-auto-tasks`, `@care/dsh-proactive` | DSH の IM / auto-tasks / proactive プラグインの fork（独自の npm 構成、各 `FORK.md` を参照）。`@care/` はパッケージ名の接頭辞にすぎません（npm 非公開、`install.mjs` がここから入れる）。dsh-im の fork は元の項目 id `xmanrui-dsh-im` をそのまま使い、DSH の IM 画面がそのまま動きます |
 | `examples/` | | `leave-requests`（いちばん小さなシステム：1 ファイル、データベースなし）、`purchase-requests`（自分から声をかけるシステム：3 日待った申請が承認者のチャットに届く。en / ja / zh）、`equipment-inspection`（server-kit の上の見本の業務システム）、`care-billing`（最初の利用者の manifest） |
 | `docs/` | | `GUIDELINE.md`、`ARCHITECTURE.md`、スライド |
 

@@ -300,7 +300,7 @@ AI 员工还拥有**公司设定的名字和性格**（昵称、语气、公司�
 | `plugins/reader` | `@dsh-bridge/plugin-reader` | `bridge-reader`：业务系统无法读取的扫描文档（图片、无文本层的 PDF）——从 `GET /bridge/v1/document-reads` 获取页面图片，由图像读取模型每次请求转写一页（无对话上下文），文本回传到 `POST .../result`（`docs/DOCUMENT_READS.md`） |
 | `plugins/superagent-source` | `@dsh-bridge/plugin-superagent-source` | `superagent-bridge-source`：为 DeepSeek 的 dsh-superagent 增加 `bridge` Source kind——Bridge v1 业务系统的事件像 GitHub、飞书一样唤醒主动式智能体；回复以提案写回，由人审核 |
 | `profile/` | `@dsh-bridge/profile` | DSH 产品 profile 模板、`install.mjs`、自动任务模板格式 |
-| `vendor/` | `@care/dsh-im`、`@care/dsh-auto-tasks`、`@care/dsh-proactive` | DSH IM / auto-tasks / proactive 插件的 fork（各自独立的 npm 配置，见各自的 `FORK.md`） |
+| `vendor/` | `@care/dsh-im`、`@care/dsh-auto-tasks`、`@care/dsh-proactive` | DSH IM / auto-tasks / proactive 插件的 fork（各自独立的 npm 配置，见各自的 `FORK.md`）。`@care/` 只是包名前缀（不在 npm 上，由 `install.mjs` 从本仓库安装）；dsh-im 的 fork 沿用原版的条目 id `xmanrui-dsh-im`，DSH 的 IM 画面才能照常使用 |
 | `examples/` | | `leave-requests`（最小的系统：一个文件、无需数据库）、`purchase-requests`（会自己开口的系统：等了 3 天的申请送到审批人的聊天里；en / ja / zh）、`equipment-inspection`（基于 server-kit 的示例业务系统）、`care-billing`（首个用户的 manifest） |
 | `docs/` | | `GUIDELINE.md`、`ARCHITECTURE.md`、幻灯片 |
 

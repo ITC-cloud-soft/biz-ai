@@ -72,9 +72,11 @@ node packages/table-bridge/demo/run.mjs --keep
 Still running on http://127.0.0.1:8787. The service token for a DSH / curl: <service token>
   ...
 Change rows in <folder>/requests.db with any SQLite client and watch the events. Ctrl+C to stop.
+Saved for demo/try.mjs (terminal C: env, link, add, pending): <repository>/packages/table-bridge/demo/.work/keep.json
 ```
 
-保持这个终端开着，记下 **service token** 和 **`requests.db` 的路径**。演示里的人员是 `alex`（admin）、`morgan`（manager）、`amy` 和
+保持这个终端开着。**不用从这里复制任何东西：** 它把自己的 URL、service token 和 `requests.db` 的路径存进
+`packages/table-bridge/demo/.work/keep.json`（git 忽略，Ctrl+C 时删除），第 6、8、10 步由 `packages/table-bridge/demo/try.mjs` 读取。演示里的人员是 `alex`（admin）、`morgan`（manager）、`amy` 和
 `sam`（staff），密码都是 `demo-password`（仅限演示）。每次运行都会生成新文件和新 token；Ctrl+C 会删除该文件。
 
 ## 4. 把 profile 安装到隔离的 DSH home（终端 B）
@@ -105,23 +107,26 @@ node profile/scripts/install.mjs --source packages/table-bridge/dsh-profile --ho
 
 ## 6. 启动 DSH（终端 B）
 
-把 `<service token>` 换成第 3 步的值。工作目录是 home（DSH 也会读取工作目录下的 `.env`，所以绝不要在仓库根目录启动）。
+第二行用 `try.mjs env` 取出正在运行的演示（第 3 步）的 service token，不用粘贴。工作目录是 home（DSH 也会读取工作目录下的 `.env`，
+所以绝不要在仓库根目录启动）。
 
 ```sh
 # bash
 cd .dsh-home-quickstart
+eval "$(node ../packages/table-bridge/demo/try.mjs env)"
 DSH_HOME="$PWD" DSH_AGENTS_HOME="$PWD/agents" BRIDGE_DSH_WORKSPACE="$PWD/workspace" \
-TABLE_BRIDGE_SERVICE_TOKEN=<service token> \
 node "$DSH_BIN" --profile bridge --no-open --host 127.0.0.1 --port 3280 --public-url http://127.0.0.1:3280/
 ```
 
 ```powershell
 # PowerShell
 cd .dsh-home-quickstart
+node ..\packages\table-bridge\demo\try.mjs env --ps | Invoke-Expression
 $env:DSH_HOME = "$PWD"; $env:DSH_AGENTS_HOME = "$PWD\agents"; $env:BRIDGE_DSH_WORKSPACE = "$PWD\workspace"
-$env:TABLE_BRIDGE_SERVICE_TOKEN = "<service token>"
 node $env:DSH_BIN --profile bridge --no-open --host 127.0.0.1 --port 3280 --public-url http://127.0.0.1:3280/
 ```
+
+如果重新启动了演示（第 3 步），token 会变：停掉 DSH，再执行一遍上面几行。
 
 第一次启动需要一两分钟。随后 DSH 打印一行：`dsh web: http://127.0.0.1:3280/?token=…`。
 
@@ -164,29 +169,20 @@ node $env:DSH_BIN --profile bridge --no-open --host 127.0.0.1 --port 3280 --publ
 ## 8. 绑定你的聊天账号，收到第一条通知（终端 C）
 
 谁收到什么由业务系统决定。只有你用自己的登录签发一次性绑定码并完成绑定后，它才知道你的 Telegram 账号。table-bridge 没有 Web 页面，
-所以用 **amy**（staff）的身份通过它的 API 签发绑定码：
+所以由 `try.mjs` 以 **amy**（staff）的身份登录它的 API 并签发绑定码（在仓库根目录执行，bash 和 PowerShell 写法相同）：
 
 ```sh
-# bash (curl)
-curl -s -c .dsh-home-quickstart/tb-cookies.txt -H "content-type: application/json" \
-  -d '{"loginId":"amy","password":"demo-password"}' http://127.0.0.1:8787/api/auth/login
-curl -s -b .dsh-home-quickstart/tb-cookies.txt -X POST http://127.0.0.1:8787/bridge/v1/me/link-codes
+node packages/table-bridge/demo/try.mjs link amy
 ```
 
-```powershell
-# PowerShell
-$null = Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8787/api/auth/login -ContentType application/json -Body '{"loginId":"amy","password":"demo-password"}' -SessionVariable tb
-Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8787/bridge/v1/me/link-codes -WebSession $tb
-```
-
-返回里有一个六位数的 `code`，10 分钟内有效。
+它会打印一个六位数的码，10 分钟内有效，只能用一次。
 
 1. 在 Telegram 里打开你的机器人，点 **Start**，发送 `link 123456`（换成你的码；`绑定 123456` 也可以）。机器人回复
    "Your account is linked…"（示例系统的语言是英文）。在此之前，任何消息都只会收到绑定说明。一个聊天账号只能绑定一个人。
-2. 现在做你的应用平时会做的事：给 amy 分配一个新请求（对表执行普通 SQL；同一行在 bash 和 PowerShell 里都能用）：
+2. 现在做你的应用平时会做的事：给 amy 分配一个新请求（`try.mjs` 用普通 SQL 往演示的表里写一行）：
 
    ```sh
-   node -e 'const{DatabaseSync}=require(`node:sqlite`);new DatabaseSync(process.argv[1]).prepare(`insert into requests (title, status, assignee, requester, updated_at) values (?, ?, ?, ?, ?)`).run(`Try the chat`,`open`,`amy`,`sam`,new Date().toISOString());console.log(`row added`)' '<requests.db 的路径>'
+   node packages/table-bridge/demo/try.mjs add amy
    ```
 
 3. 大约 10 秒内（table-bridge 每 2 秒比对一次表，DSH 每 5 秒读取一次事件），Telegram 会收到规则
@@ -202,11 +198,11 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8787/bridge/v1/me/link-code
 
 ## 10. 可选：审批卡片
 
-审批卡片发给审批人（`admin`、`manager`），从不发给申请人。用**另一个** Telegram 账号以 `morgan` 身份绑定（第 8 步，`"loginId":"morgan"`），
-然后把请求 1 改成待审批状态：
+审批卡片发给审批人（`admin`、`manager`），从不发给申请人。用**另一个** Telegram 账号以 `morgan` 身份绑定
+（`node packages/table-bridge/demo/try.mjs link morgan`，再从那个账号发 `link <码>`），然后把请求 1 改成待审批状态：
 
 ```sh
-node -e 'const{DatabaseSync}=require(`node:sqlite`);new DatabaseSync(process.argv[1]).prepare(`update requests set status = ?, updated_at = ? where id = ?`).run(`pending_approval`,new Date().toISOString(),1);console.log(`row updated`)' '<requests.db 的路径>'
+node packages/table-bridge/demo/try.mjs pending 1
 ```
 
 morgan 的聊天会收到带按钮的审批卡片；决定会写回那一行（`approved` / `rejected`）。
@@ -223,6 +219,10 @@ profile 会安装框架的全部 bundle（`profile/template/package.json`）。�
 | **只有通知** | `xmanrui-dsh-im` — `@care/dsh-im`（*dsh-im fork*，`vendor/dsh-im`：各聊天平台）· `bridge-apps` — `@dsh-bridge/dsh-core`（哪个业务系统、它的 URL、token 和机器人）· `bridge-identity` — `@dsh-bridge/plugin-identity`（绑定码；只有已绑定的人能通过）· `bridge-events` — `@dsh-bridge/plugin-events`（读取 `GET /bridge/v1/events`）· `bridge-notify` — `@dsh-bridge/plugin-notify`（向业务系统询问收件人并发送） | 不需要 |
 | **+ 聊天里审批** | 以上 + `bridge-approvals` — `@dsh-bridge/plugin-approvals`（带按钮的审批卡片，决定回传给业务系统） | 不需要 |
 | **+ AI 按每个人的权限回答** | 以上 + `bridge-tools` — `@dsh-bridge/plugin-tools`（*委托*的关卡、手写工具和提议工具）+ `bridge-apps` 的 `generateTools: true`（从 *manifest* 生成读工具）+ 一个 AI 员工预设（`cordis.patch.yml` 里的 `business-assistant`） | 需要 |
+
+**关于两个看不懂的名字。** `xmanrui-dsh-im` 是原版 dsh-im 插件的条目 id（前面是原作者的名字）；fork 保留它，是为了让 DSH 的 IM 设置画面
+和已经配好的机器人继续能用。`@care/…` 只是 `vendor/` 里三个 fork 的包名前缀——它们不在 npm 上，由 `install.mjs` 从本仓库安装。
+这两个名字都不需要另外安装或配置。
 
 同一 profile 里的可选 bundle：`bridge-assistant`（业务 Web 里的 AI 面板）、`bridge-memory`（长期记忆）、`bridge-persona`（AI 员工档案）、
 `bridge-reader`（读取扫描文档）、`dsh-proactive`（定时报告）和 `dsh-auto-tasks`（自动任务）。见 [profile/README.md](../profile/README.md)。

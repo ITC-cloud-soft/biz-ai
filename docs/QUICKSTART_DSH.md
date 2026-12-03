@@ -72,9 +72,12 @@ It creates a SQLite file with a `requests` table (fictional rows), serves it as 
 Still running on http://127.0.0.1:8787. The service token for a DSH / curl: <service token>
   ...
 Change rows in <folder>/requests.db with any SQLite client and watch the events. Ctrl+C to stop.
+Saved for demo/try.mjs (terminal C: env, link, add, pending): <repository>/packages/table-bridge/demo/.work/keep.json
 ```
 
-Keep this terminal open and note the **service token** and the **path of `requests.db`**. The demo's people are `alex` (admin),
+Keep this terminal open. **Nothing to copy from it:** it saves its URL, service token and the path of `requests.db` in
+`packages/table-bridge/demo/.work/keep.json` (git-ignored, deleted on Ctrl+C), and `packages/table-bridge/demo/try.mjs` reads them
+in steps 6, 8 and 10. The demo's people are `alex` (admin),
 `morgan` (manager), `amy` and `sam` (staff), all with the password `demo-password` (demo only). Every run makes a new file and a new
 token; Ctrl+C deletes the file.
 
@@ -108,24 +111,26 @@ Another provider: follow [MODELS.md](MODELS.md) and edit the installed patch `.d
 
 ## 6. Start DSH (terminal B)
 
-Replace `<service token>` with the value from step 3. The working directory is the home (DSH also reads a `.env` in its working
-directory, so never start it at the repository root).
+The second line takes the service token of the running demo (step 3) from `try.mjs env`: nothing to paste. The working directory is
+the home (DSH also reads a `.env` in its working directory, so never start it at the repository root).
 
 ```sh
 # bash
 cd .dsh-home-quickstart
+eval "$(node ../packages/table-bridge/demo/try.mjs env)"
 DSH_HOME="$PWD" DSH_AGENTS_HOME="$PWD/agents" BRIDGE_DSH_WORKSPACE="$PWD/workspace" \
-TABLE_BRIDGE_SERVICE_TOKEN=<service token> \
 node "$DSH_BIN" --profile bridge --no-open --host 127.0.0.1 --port 3280 --public-url http://127.0.0.1:3280/
 ```
 
 ```powershell
 # PowerShell
 cd .dsh-home-quickstart
+node ..\packages\table-bridge\demo\try.mjs env --ps | Invoke-Expression
 $env:DSH_HOME = "$PWD"; $env:DSH_AGENTS_HOME = "$PWD\agents"; $env:BRIDGE_DSH_WORKSPACE = "$PWD\workspace"
-$env:TABLE_BRIDGE_SERVICE_TOKEN = "<service token>"
 node $env:DSH_BIN --profile bridge --no-open --host 127.0.0.1 --port 3280 --public-url http://127.0.0.1:3280/
 ```
+
+If you restart the demo (step 3), its token changes: stop DSH and run these lines again.
 
 The first start takes a minute or two. Then DSH prints one line: `dsh web: http://127.0.0.1:3280/?token=…`.
 
@@ -173,29 +178,21 @@ WeChat, WeCom bot, QQ, WhatsApp and Matrix are on the same page too ([vendor/dsh
 ## 8. Link your chat account and see the first notification (terminal C)
 
 The business system decides who hears about what. It knows your Telegram account only after you link it, with a one-time code
-issued under your own login. table-bridge has no web screens, so issue the code through its API, as **amy** (staff):
+issued under your own login. table-bridge has no web screens, so `try.mjs` signs in on its API as **amy** (staff) and asks for one
+(the same line in bash and PowerShell, at the repository root):
 
 ```sh
-# bash (curl)
-curl -s -c .dsh-home-quickstart/tb-cookies.txt -H "content-type: application/json" \
-  -d '{"loginId":"amy","password":"demo-password"}' http://127.0.0.1:8787/api/auth/login
-curl -s -b .dsh-home-quickstart/tb-cookies.txt -X POST http://127.0.0.1:8787/bridge/v1/me/link-codes
+node packages/table-bridge/demo/try.mjs link amy
 ```
 
-```powershell
-# PowerShell
-$null = Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8787/api/auth/login -ContentType application/json -Body '{"loginId":"amy","password":"demo-password"}' -SessionVariable tb
-Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8787/bridge/v1/me/link-codes -WebSession $tb
-```
-
-The answer carries a six-digit `code`, valid for 10 minutes.
+It prints a six-digit code, valid for 10 minutes, once.
 
 1. In Telegram, open your bot, press **Start**, and send `link 123456` (your code). The bot answers "Your account is linked…".
    Before that, any message only gets the link guide. One chat account links to one person.
-2. Now do what your app would do: give amy a new request (plain SQL on the table; the same line works in bash and PowerShell):
+2. Now do what your app would do: give amy a new request (`try.mjs` writes one row into the demo's table with plain SQL):
 
    ```sh
-   node -e 'const{DatabaseSync}=require(`node:sqlite`);new DatabaseSync(process.argv[1]).prepare(`insert into requests (title, status, assignee, requester, updated_at) values (?, ?, ?, ?, ?)`).run(`Try the chat`,`open`,`amy`,`sam`,new Date().toISOString());console.log(`row added`)' '<path of requests.db>'
+   node packages/table-bridge/demo/try.mjs add amy
    ```
 
 3. Within about 10 seconds (table-bridge compares the table every 2 s, DSH reads events every 5 s) Telegram shows the message of
@@ -214,10 +211,11 @@ else is "not found". The AI can never approve anything.
 ## 10. Optional: an approval card
 
 Approval cards go to the approvers (`admin`, `manager`), never to the requester. Link a **second** Telegram account as `morgan`
-(step 8 with `"loginId":"morgan"`), then put request 1 into the approval status:
+(`node packages/table-bridge/demo/try.mjs link morgan`, then `link <code>` from that account), then put request 1 into the approval
+status:
 
 ```sh
-node -e 'const{DatabaseSync}=require(`node:sqlite`);new DatabaseSync(process.argv[1]).prepare(`update requests set status = ?, updated_at = ? where id = ?`).run(`pending_approval`,new Date().toISOString(),1);console.log(`row updated`)' '<path of requests.db>'
+node packages/table-bridge/demo/try.mjs pending 1
 ```
 
 Morgan's chat gets an approval card with buttons; the decision is written back into the row (`approved` / `rejected`).
@@ -235,6 +233,11 @@ Bridge v1.
 | **Notifications only** | `xmanrui-dsh-im` — `@care/dsh-im` (the *dsh-im fork*, `vendor/dsh-im`: the chat platforms) · `bridge-apps` — `@dsh-bridge/dsh-core` (which business system, its URL, token and bots) · `bridge-identity` — `@dsh-bridge/plugin-identity` (link codes; only linked people get through) · `bridge-events` — `@dsh-bridge/plugin-events` (reads `GET /bridge/v1/events`) · `bridge-notify` — `@dsh-bridge/plugin-notify` (asks the business system for the recipients and sends) | no |
 | **+ Approvals in chat** | the above + `bridge-approvals` — `@dsh-bridge/plugin-approvals` (approval cards with buttons, decision sent back to the business system) | no |
 | **+ AI answers with each person's permissions** | the above + `bridge-tools` — `@dsh-bridge/plugin-tools` (the *delegation* gate, hand-written and propose tools) + `generateTools: true` in `bridge-apps` (read tools from the *manifest*) + an AI employee preset (`business-assistant` in `cordis.patch.yml`) | yes |
+
+**About the two odd names.** `xmanrui-dsh-im` is the entry id of the original dsh-im plugin (its author's name in front); the fork
+keeps it so that DSH's IM settings screens and the bots you already set up keep working. `@care/…` is only the package scope of the
+three forks in `vendor/` — they are not on npm, `install.mjs` installs them from this repository. Neither name is something to install
+or configure separately.
 
 Optional bundles in the same profile: `bridge-assistant` (the AI panel inside the business web), `bridge-memory` (long-term memory),
 `bridge-persona` (the AI employee's profile), `bridge-reader` (reading scanned documents), `dsh-proactive` (scheduled reports) and
