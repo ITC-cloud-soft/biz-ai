@@ -118,7 +118,8 @@ PASS  [en] 3b another staff member asks about the same request → … "not foun
   Another employee ← AI: I can't see PR-1041 with your access — you can only see your own requests. …
 ```
 
-Next: [run it on your own DSH](docs/QUICKSTART_DSH.md) with a real chat app and model, or connect your own system
+Next: see it in your own Slack. `pnpm try:chat` starts an example system and DSH with one command; then
+[the quickstart](docs/QUICKSTART_DSH.md) connects Slack (or Telegram, Feishu / Lark …) and a model. Or connect your own system
 ([one table + one YAML file](packages/table-bridge), or [the integration skill](#bring-it-into-your-system-with-the-integration-skill)).
 
 ### The full check: `pnpm demo`

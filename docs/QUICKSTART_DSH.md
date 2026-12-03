@@ -6,23 +6,23 @@ At the end of this page you have, on your own machine:
 
 - **DSH** (DeepSeek Harness) running the Biz AI plugins in its own isolated folder (your personal `~/.dsh` is never touched);
 - the smallest business system there is: the **table-bridge example** — one SQLite table and one YAML file;
-- **one Telegram bot**: when a row of the table is assigned to you, the message arrives in your Telegram;
+- **your Slack** (or Telegram, Feishu / Lark, Discord, DingTalk …): when a row of the table is assigned to you, the message arrives there;
 - with a model key, the **AI answering in that chat with your own permissions** only.
 
-Nothing needs a public URL: Telegram is read with long polling. Run every command from the **root of your clone** (the folder
-`git clone` created) unless a step says otherwise. Shell blocks come in two flavours: **bash** (macOS, Linux, WSL, Git Bash) and
-**PowerShell** (Windows). Words in *italics* are explained in the [glossary](#glossary).
+One command starts the example system and DSH together (step 2). Nothing needs a public URL: Slack connects over Socket Mode.
+Run every command from the **root of your clone** (the folder `git clone` created). Words in *italics* are explained in the
+[glossary](#glossary).
 
 ## 0. Prerequisites
 
 | | |
 |---|---|
-| OS | macOS, Linux or Windows 10 / 11. On Windows everything runs natively in PowerShell; WSL is not needed. `cmd.exe` is not covered (the one-line commands below use single quotes) |
-| Node.js | **22.19 or later** (`node --version`; the repository is also checked on 24). 22.21 or later if Telegram has to go through a proxy (step 7) |
+| OS | macOS, Linux or Windows 10 / 11. On Windows everything runs natively in PowerShell; WSL is not needed |
+| Node.js | **22.19 or later** (`node --version`; the repository is also checked on 24). 22.21 or later if your chat platform has to go through a proxy |
 | pnpm | **10** (`pnpm --version`; the repository pins `pnpm@10.11.0`). Install: `corepack enable pnpm`, or [pnpm.io/installation](https://pnpm.io/installation) |
-| Disk | about 1 GB for the local DSH CLI (step 2) |
-| Chat | a Telegram account (phone or desktop app) |
-| Model key | **only for step 9** (AI answers). The pinned DSH's default model is DeepSeek (provider `deepseek-official`, model `deepseek-flash`), key name `DEEPSEEK_API_KEY` ([platform.deepseek.com](https://platform.deepseek.com/)). Azure OpenAI or any OpenAI-compatible server: [MODELS.md](MODELS.md). Notifications and approval cards never call the model |
+| Disk | about 1 GB for the local DSH CLI (downloaded in step 2) |
+| Chat | a **Slack workspace where you may add apps**. If your company's workspace does not allow it, create a free one at [slack.com/get-started](https://slack.com/get-started#/createnew). Telegram and other platforms work too (step 4) |
+| Model key | **only for step 6** (AI answers). The pinned DSH's default model is DeepSeek (provider `deepseek-official`, model `deepseek-flash`), key name `DEEPSEEK_API_KEY` ([platform.deepseek.com](https://platform.deepseek.com/)). Azure OpenAI or any OpenAI-compatible server: [MODELS.md](MODELS.md). Notifications and approval cards never call the model |
 
 ## 1. Get the code
 
@@ -32,142 +32,93 @@ cd biz-ai
 pnpm install
 ```
 
-## 2. Install DSH (the pinned version, as a local copy)
-
-The framework is tested with one DSH CLI version: `dshBridge.expectedDsh` in `profile/template/package.json` — **0.2.2-rc.1**.
-`pnpm demo` and `pnpm e2e` keep that version in `.dsh-cli/<version>/` (git-ignored; `packages/testing/src/dsh-cli.mjs`). Install it the
-same way (about 2 minutes, about 900 MB; a global DSH you may have is not touched):
+## 2. Start the example system and DSH (terminal A)
 
 ```sh
-npm install --prefix .dsh-cli/0.2.2-rc.1 --no-audit --no-fund @deepseek-ai/dsh@0.2.2-rc.1
+pnpm try:chat
 ```
 
-Already ran `pnpm demo:en` (or `zh` / `ja`, or `pnpm e2e`)? Then this copy is there: skip the `npm install` line and only set
-`DSH_BIN` below.
-
-Recent npm versions list install scripts they did not run (`allow-scripts`). The steps on this page work without them.
-
-Tell the profile installer where that CLI is (`DSH_BIN`; `profile/scripts/install.mjs` uses it instead of a `dsh` on `PATH`). Set it
-in **every terminal** you use below:
-
-```sh
-# bash
-export DSH_BIN="$PWD/.dsh-cli/0.2.2-rc.1/node_modules/@deepseek-ai/dsh/lib/bin.js"
-node "$DSH_BIN" --version        # 0.2.2-rc.1
-```
-
-```powershell
-# PowerShell
-$env:DSH_BIN = "$PWD\.dsh-cli\0.2.2-rc.1\node_modules\@deepseek-ai\dsh\lib\bin.js"
-node $env:DSH_BIN --version      # 0.2.2-rc.1
-```
-
-## 3. Start the example business system (terminal A)
-
-```sh
-node packages/table-bridge/demo/run.mjs --keep
-```
-
-It creates a SQLite file with a `requests` table (fictional rows), serves it as a *Bridge v1* system on `http://127.0.0.1:8787` with
-`packages/table-bridge/examples/requests.table-bridge.yaml`, plays one approval, and **keeps running**. It ends like this:
+It does four things and then keeps running:
 
 ```
-Still running on http://127.0.0.1:8787. The service token for a DSH / curl: <service token>
-  ...
-Change rows in <folder>/requests.db with any SQLite client and watch the events. Ctrl+C to stop.
-Saved for demo/try.mjs (terminal C: env, link, add, pending): <repository>/packages/table-bridge/demo/.work/keep.json
+1/4 DSH CLI
+    local copy: DSH 0.2.2-rc.1 (.dsh-cli/0.2.2-rc.1/…)
+2/4 the example's DSH profile in .dsh-home-quickstart (isolated; ~/.dsh is not touched)
+    installing (first run only, about a minute) …
+3/4 the demo business system (table-bridge) on http://127.0.0.1:8787
+    running: people alex (admin), morgan (approver), amy and sam (staff); password demo-password (demo only)
+4/4 DSH on http://127.0.0.1:3280 (the first start takes a minute or two)
+
+DSH is ready. Open this in your browser (the token is the owner key of this DSH: do not share it):
+  http://127.0.0.1:3280/?token=…
 ```
 
-Keep this terminal open. **Nothing to copy from it:** it saves its URL, service token and the path of `requests.db` in
-`packages/table-bridge/demo/.work/keep.json` (git-ignored, deleted on Ctrl+C), and `packages/table-bridge/demo/try.mjs` reads them
-in steps 6, 8 and 10. The demo's people are `alex` (admin),
-`morgan` (manager), `amy` and `sam` (staff), all with the password `demo-password` (demo only). Every run makes a new file and a new
-token; Ctrl+C deletes the file.
+1. **DSH CLI.** The version the framework is tested with (0.2.2-rc.1), as a local copy in `.dsh-cli/` (git-ignored). The first run
+   downloads it (about 900 MB, a few minutes, with a progress line every 15 s); after `pnpm demo:en` / `zh` / `ja` it is already
+   there. Your global DSH, if any, is not touched. `DSH_BIN=<path to bin.js>` uses another copy.
+2. **The *profile*** — which plugins DSH loads and their settings — of this example,
+   [`packages/table-bridge/dsh-profile/`](../packages/table-bridge/dsh-profile), installed into `.dsh-home-quickstart` (git-ignored)
+   on the first run only. `--reinstall` installs it again.
+3. **The example business system:** a new SQLite file with a `requests` table (fictional rows), served as a *Bridge v1* system by
+   table-bridge with [`requests.table-bridge.yaml`](../packages/table-bridge/examples/requests.table-bridge.yaml).
+4. **DSH** with that system's service token. The URL it prints is how you, the owner of this local DSH, open its settings.
+   In production the business web reaches DSH only through `@dsh-bridge/gateway` and never gives this token to a browser
+   ([GUIDELINE a.4](GUIDELINE.en.md#a4-running-dsh-in-an-isolated-home)).
 
-## 4. Install the profile into an isolated DSH home (terminal B)
+Keep terminal A open. Afterwards the whole start takes about a minute. **Ctrl+C** stops both and deletes the demo's SQLite file.
+The output of the two programs goes to `.dsh-home-quickstart/dsh.log` and `.dsh-home-quickstart/table-bridge.log`.
+Port 3280 taken? `pnpm try:chat --port 3281`. To see each piece started by hand instead, read
+[Starting it by hand](#starting-it-by-hand).
 
-A *profile* is the set of plugins DSH loads and their settings (`cordis.patch.yml`). This repository ships one for the example:
-[`packages/table-bridge/dsh-profile/`](../packages/table-bridge/dsh-profile) — `profile/template/` with the example's application filled in.
+## 3. Where the model key goes (needed only for step 6)
 
-```sh
-node profile/scripts/install.mjs --source packages/table-bridge/dsh-profile --home .dsh-home-quickstart
-```
+Never put a key in `cordis.patch.yml` or in git. DSH looks for `DEEPSEEK_API_KEY` in this order: `<home>/.credentials.yaml` (where the
+settings screen saves it) → the DSH process's environment → `.env` in the folder DSH starts in → `<home>/.env`. **Either**
 
-- It copies the profile to `.dsh-home-quickstart/profiles/bridge/` and runs `dsh plugin --profile bridge install` (pnpm) there.
-  `.dsh-home*` is git-ignored. The installer refuses `~/.dsh`.
-- pnpm may print peer-dependency warnings for `@care/dsh-proactive`; they did no harm in our runs.
-- The start command it prints at the end calls `dsh` from `PATH`; with the local copy of step 2, use step 6 instead.
-- Optional: `node profile/scripts/check.mjs packages/table-bridge/dsh-profile/cordis.patch.yml` prints `ok` (the closed product values).
-
-## 5. Where the model key goes (needed only for step 9)
-
-Never write a key into `cordis.patch.yml` or into git. DSH looks up `DEEPSEEK_API_KEY` in this order: `<home>/.credentials.yaml`
-(what the settings screen saves) → the environment of the DSH process → a `.env` file in the folder DSH starts in → `<home>/.env`.
-Pick **one**:
-
-- **Settings screen** (after step 6): bottom-left menu → **Settings → Models → DeepSeek → API key**, then **Apply**. It is stored
-  in `.dsh-home-quickstart/.credentials.yaml`.
-- **Environment variable**, in terminal B before step 6: `export DEEPSEEK_API_KEY=<your key>` (bash) or
+- **settings screen** (after step 2): bottom-left menu → **Settings → Models → DeepSeek → API key**, then **Apply**. Saved in
+  `.dsh-home-quickstart/.credentials.yaml`;
+- **environment variable**, set in terminal A before step 2: `export DEEPSEEK_API_KEY=<your key>` (bash) or
   `$env:DEEPSEEK_API_KEY = "<your key>"` (PowerShell).
 
-Another provider: follow [MODELS.md](MODELS.md) and edit the installed patch `.dsh-home-quickstart/profiles/bridge/cordis.patch.yml`.
+Another model provider: edit the installed patch `.dsh-home-quickstart/profiles/bridge/cordis.patch.yml` as
+[MODELS.md](MODELS.md) shows.
 
-## 6. Start DSH (terminal B)
+## 4. Create a Slack app and connect it
 
-The second line takes the service token of the running demo (step 3) from `try.mjs env`: nothing to paste. The working directory is
-the home (DSH also reads a `.env` in its working directory, so never start it at the repository root).
+dsh-im connects to Slack over Socket Mode: no public URL, no webhook, no app review. The app is created from a manifest that DSH
+gives you, so there is nothing to tick by hand.
 
-```sh
-# bash
-cd .dsh-home-quickstart
-eval "$(node ../packages/table-bridge/demo/try.mjs env)"
-DSH_HOME="$PWD" DSH_AGENTS_HOME="$PWD/agents" BRIDGE_DSH_WORKSPACE="$PWD/workspace" \
-node "$DSH_BIN" --profile bridge --no-open --host 127.0.0.1 --port 3280 --public-url http://127.0.0.1:3280/
-```
+1. In the DSH page from step 2: left sidebar **IM bots** → **Slack** → **Start setup** → **Copy manifest**, then
+   **Open Slack app creation** (it opens [api.slack.com/apps](https://api.slack.com/apps?new_app=1)).
+2. In Slack: **From a manifest** → choose your workspace → paste the manifest (YAML) → **Next** → **Create**.
+3. **Install App** (left menu) → **Install to *your workspace*** → **Allow**. Then **OAuth & Permissions** → copy the
+   **Bot User OAuth Token** (`xoxb-…`).
+4. **Basic Information** → **App-Level Tokens** → **Generate Token and Scopes** → any name, **Add Scope** `connections:write` →
+   **Generate** → copy the token (`xapp-…`).
+5. Back in DSH: paste the two tokens into **Bot Token** and **App Token** → **Verify and connect**. The tokens go to the local
+   DSH host only and are never shown again.
 
-```powershell
-# PowerShell
-cd .dsh-home-quickstart
-node ..\packages\table-bridge\demo\try.mjs env --ps | Invoke-Expression
-$env:DSH_HOME = "$PWD"; $env:DSH_AGENTS_HOME = "$PWD\agents"; $env:BRIDGE_DSH_WORKSPACE = "$PWD\workspace"
-node $env:DSH_BIN --profile bridge --no-open --host 127.0.0.1 --port 3280 --public-url http://127.0.0.1:3280/
-```
+The app appears in Slack as **DeepSeek Harness** (to name it differently, change `display_information.name` in the manifest before you
+paste it). Slack's own screens are theirs and change from time to time: see
+[Creating apps using manifests](https://api.slack.com/reference/manifests#creating_apps).
 
-If you restart the demo (step 3), its token changes: stop DSH and run these lines again.
+**The botId.** dsh-im names the bot `slack_<…>`. This profile has one application with `bots: []`, and a single application
+without bots receives every bot, so you do not have to write the botId anywhere now. With several applications, list it under that
+application in `bridge-apps` — `bots: [{ platform: slack, botId: slack_… }]` — and set `strict: true`
+([GUIDELINE b.5](GUIDELINE.en.md#b5-register-in-the-dsh-product-profile)).
 
-The first start takes a minute or two. Then DSH prints one line: `dsh web: http://127.0.0.1:3280/?token=…`.
-
-- That token is the **DSH owner's credential** (new for every start). In this local trial you are the owner: open the URL in your
-  own browser on this machine to reach the settings. Never share it. In production the business web reaches DSH only through
-  `@dsh-bridge/gateway` and never shows this token to a browser ([GUIDELINE a.4](GUIDELINE.en.md#a4-running-dsh-in-an-isolated-home)).
-- DSH already reads the table's events: `.dsh-home-quickstart/storages/bridge_events.json` shows a `cursor` that grows when rows change.
-- The screens follow the browser's language; change it under **Settings → General → Language**.
-
-## 7. Create one Telegram bot and connect it
-
-Why Telegram for the first run: dsh-im needs only a bot token and reads Telegram with long polling — no public URL, no webhook, no
-app review.
-
-1. In Telegram, talk to **@BotFather**: send `/newbot`, choose a name and a username ending in `bot`. BotFather answers with a
-   **bot token**. (This repository cannot show Telegram's own screens; see Telegram's guide:
-   [core.telegram.org/bots/features#botfather](https://core.telegram.org/bots/features#botfather).)
-2. In the DSH page from step 6: left sidebar **IM bots** → **Telegram** → **Enter Bot Token** → paste the token and confirm.
-   The token goes to the local DSH host only; it is never shown again.
-3. **The botId.** dsh-im names the bot `telegram_<24 hex characters>`; you find it in
-   `.dsh-home-quickstart/integrations/dsh-telegram/config.json` (`"botId"`). This profile has one application with `bots: []`, and a
-   single application without bots receives every bot, so you do not have to write the botId anywhere now. With several
-   applications, list it under that application in `bridge-apps` — `bots: [{ platform: telegram, botId: telegram_… }]` — and set
-   `strict: true` ([GUIDELINE b.5](GUIDELINE.en.md#b5-register-in-the-dsh-product-profile)).
-
-If the machine cannot reach the Telegram Bot API directly: start DSH with `NODE_USE_ENV_PROXY=1` and `HTTPS_PROXY` / `HTTP_PROXY` /
-`NO_PROXY=localhost,127.0.0.1` (Node 22.21 or later; [vendor/dsh-im/README.en.md](../vendor/dsh-im/README.en.md), "Installation").
+**Telegram instead** (one token; not reachable from every network): in Telegram talk to **@BotFather**, send `/newbot`, choose a
+name and a username ending in `bot`, and paste the **bot token** it answers with into **IM bots** → **Telegram** → **Enter Bot Token**
+([core.telegram.org/bots/features#botfather](https://core.telegram.org/bots/features#botfather)). If the machine cannot reach the
+Telegram Bot API directly, start with `NODE_USE_ENV_PROXY=1` and `HTTPS_PROXY` / `HTTP_PROXY` / `NO_PROXY=localhost,127.0.0.1` set
+(Node 22.21 or later; [vendor/dsh-im/README.en.md](../vendor/dsh-im/README.en.md), "Installation").
 
 **Other platforms.** dsh-im supports them all on the same **IM bots** page; each asks for the credentials in the table. The steps in
 each platform's console are theirs — follow the official page.
 
 | Platform | What the IM bots page asks for | Public URL needed | Official page |
 |---|---|---|---|
-| Slack | an app created from the bundled App Manifest, Bot Token (`xoxb-`) and App Token (`xapp-`); Socket Mode | no | [api.slack.com/apps](https://api.slack.com/apps) |
+| Telegram | Bot Token from @BotFather; long polling | no | [core.telegram.org/bots](https://core.telegram.org/bots/features#botfather) |
 | Feishu / Lark | create by QR code, or App ID + App Secret | no | [open.feishu.cn](https://open.feishu.cn/) · [open.larksuite.com](https://open.larksuite.com/) |
 | Discord | Bot Token from the Developer Portal; Message Content Intent on | no | [discord.com/developers](https://discord.com/developers/applications) |
 | DingTalk | create by QR code, or Client ID + Client Secret | no | [open.dingtalk.com](https://open.dingtalk.com/) |
@@ -178,11 +129,11 @@ each platform's console are theirs — follow the official page.
 WeChat, WeCom bot, QQ, WhatsApp and Matrix are on the same page too ([vendor/dsh-im/README.en.md](../vendor/dsh-im/README.en.md),
 "Built-in channels").
 
-## 8. Link your chat account and see the first notification (terminal C)
+## 5. Link your chat account and see the first notification (terminal B)
 
-The business system decides who hears about what. It knows your Telegram account only after you link it, with a one-time code
-issued under your own login. table-bridge has no web screens, so `try.mjs` signs in on its API as **amy** (staff) and asks for one
-(the same line in bash and PowerShell, at the repository root):
+The business system decides who hears about what. It knows your Slack account only after you link it, with a one-time code
+issued under your own login. table-bridge has no web screens, so `try.mjs` signs in on its API as **amy** (staff) and asks for one.
+Open a second terminal in the same folder (the same line in bash and PowerShell):
 
 ```sh
 node packages/table-bridge/demo/try.mjs link amy
@@ -190,37 +141,38 @@ node packages/table-bridge/demo/try.mjs link amy
 
 It prints a six-digit code, valid for 10 minutes, once.
 
-1. In Telegram, open your bot, press **Start**, and send `link 123456` (your code). The bot answers "Your account is linked…".
-   Before that, any message only gets the link guide. One chat account links to one person.
+1. In Slack, open the app (sidebar **Apps** → **DeepSeek Harness**, or search for its name) → **Messages**, and send
+   `link 123456` (your code). The bot answers "Your account is linked…". Before that, any message only gets the link guide.
+   One chat account links to one person.
 2. Now do what your app would do: give amy a new request (`try.mjs` writes one row into the demo's table with plain SQL):
 
    ```sh
    node packages/table-bridge/demo/try.mjs add amy
    ```
 
-3. Within about 10 seconds (table-bridge compares the table every 2 s, DSH reads events every 5 s) Telegram shows the message of
+3. Within about 10 seconds (table-bridge compares the table every 2 s, DSH reads events every 5 s) Slack shows the message of
    the rule `when: { status: open }, notify: assignee`: "Request #… is waiting for you." with its action line and the signature
    "— Requests AI assistant". Its link points to `BRIDGE_WEB_PUBLIC_URL` (default `http://127.0.0.1:3010`); this trial has no web
    app there, so the link does not open.
 
 Events carry ids and status values only, never the row's title.
 
-## 9. Ask the AI (needs the model key from step 5)
+## 6. Ask the AI (needs the model key from step 3)
 
 In the same chat, ask for example "Which requests are mine?". The AI calls `request_list` with a *delegation* for amy: it sees only
 the rows of the rule `staff: ["assignee = :userId", "requester = :userId"]` and only the columns of `read.columns`. A row of someone
 else is "not found". The AI can never approve anything.
 
 Then ask it to change something, e.g. "Propose marking request 4 as done". It calls `request_propose_status`: that only creates a
-*proposal*; the row does not change. A reviewer decides it (table-bridge has no web screens, so in this trial from terminal C):
+*proposal*; the row does not change. A reviewer decides it (table-bridge has no web screens, so in this trial from terminal B):
 `node packages/table-bridge/demo/try.mjs proposals`, then `node packages/table-bridge/demo/try.mjs accept <id>` (or `reject <id>`).
 Only an accepted proposal is written into the row.
 
-## 10. Optional: an approval card
+## 7. Optional: an approval card
 
-Approval cards go to the approvers (`admin`, `manager`), never to the requester. Link a **second** Telegram account as `morgan`
-(`node packages/table-bridge/demo/try.mjs link morgan`, then `link <code>` from that account), then put request 1 into the approval
-status:
+Approval cards go to the approvers (`admin`, `manager`), never to the requester. Link a **second** chat account (another member of
+the Slack workspace, or a Telegram account) as `morgan` (`node packages/table-bridge/demo/try.mjs link morgan`, then `link <code>`
+from that account), then put request 1 into the approval status:
 
 ```sh
 node packages/table-bridge/demo/try.mjs pending 1
@@ -228,7 +180,53 @@ node packages/table-bridge/demo/try.mjs pending 1
 
 Morgan's chat gets an approval card with buttons; the decision is written back into the row (`approved` / `rejected`).
 
-**Stop:** Ctrl+C in terminals A and B. To start over, delete `.dsh-home-quickstart` and run step 4 again.
+**Stop:** Ctrl+C in terminal A. To start over from a clean DSH, delete `.dsh-home-quickstart` and run step 2 again.
+
+## Starting it by hand
+
+What `pnpm try:chat` does, one piece per terminal — for when you want to see each piece, or start DSH your own way.
+Shell blocks come in two flavours: **bash** (macOS, Linux, WSL, Git Bash) and **PowerShell** (Windows).
+
+**The DSH CLI**, the pinned version as a local copy (skip the `npm install` line when `.dsh-cli/0.2.2-rc.1` is there already), and
+`DSH_BIN` in **every** terminal below:
+
+```sh
+npm install --prefix .dsh-cli/0.2.2-rc.1 --no-audit --no-fund @deepseek-ai/dsh@0.2.2-rc.1
+export DSH_BIN="$PWD/.dsh-cli/0.2.2-rc.1/node_modules/@deepseek-ai/dsh/lib/bin.js"     # bash
+$env:DSH_BIN = "$PWD\.dsh-cli\0.2.2-rc.1\node_modules\@deepseek-ai\dsh\lib\bin.js"     # PowerShell
+```
+
+**Terminal A — the example system.** It saves its URL, service token and SQLite path in
+`packages/table-bridge/demo/.work/keep.json` (git-ignored, deleted on Ctrl+C) for `try.mjs`:
+
+```sh
+node packages/table-bridge/demo/run.mjs --keep
+```
+
+**Terminal B — the profile, then DSH.** `try.mjs env` prints the running demo's service token as a line to evaluate. DSH starts in
+its home (it also reads `.env` in its working folder, so never start it at the repository root):
+
+```sh
+# bash
+node profile/scripts/install.mjs --source packages/table-bridge/dsh-profile --home .dsh-home-quickstart
+cd .dsh-home-quickstart
+eval "$(node ../packages/table-bridge/demo/try.mjs env)"
+DSH_HOME="$PWD" DSH_AGENTS_HOME="$PWD/agents" BRIDGE_DSH_WORKSPACE="$PWD/workspace" \
+node "$DSH_BIN" --profile bridge --no-open --host 127.0.0.1 --port 3280 --public-url http://127.0.0.1:3280/
+```
+
+```powershell
+# PowerShell
+node profile/scripts/install.mjs --source packages/table-bridge/dsh-profile --home .dsh-home-quickstart
+cd .dsh-home-quickstart
+node ..\packages\table-bridge\demo\try.mjs env --ps | Invoke-Expression
+$env:DSH_HOME = "$PWD"; $env:DSH_AGENTS_HOME = "$PWD\agents"; $env:BRIDGE_DSH_WORKSPACE = "$PWD\workspace"
+node $env:DSH_BIN --profile bridge --no-open --host 127.0.0.1 --port 3280 --public-url http://127.0.0.1:3280/
+```
+
+The demo's token is new on every run: after restarting terminal A, stop DSH and run the last three lines again. The install prints a
+start command with `dsh` on `PATH`; with the local copy use the lines above. Optional:
+`node profile/scripts/check.mjs packages/table-bridge/dsh-profile/cordis.patch.yml` prints `ok` (the closed product values).
 
 ## Minimum plugin sets
 
@@ -270,12 +268,16 @@ Optional bundles in the same profile: `bridge-assistant` (the AI panel inside th
 
 | Symptom | Check |
 |---|---|
-| `install.mjs` warns `dsh --version is "" …` | `DSH_BIN` is not set in this terminal (step 2) |
-| `refusing to install into the personal DSH home` | pass `--home .dsh-home-quickstart` |
-| No `dsh web:` line after a few minutes | another program uses port 3280: pick another `--port` and the same port in `--public-url` |
-| The bot only sends the link guide | the account is not linked yet, or the code expired (10 minutes): issue a new one (step 8) |
-| No notification | `TABLE_BRIDGE_SERVICE_TOKEN` must be the token of the demo **now running** (new every run): restart DSH with it. Then look at `cursor` in `.dsh-home-quickstart/storages/bridge_events.json` |
-| The AI does not answer | no model key (step 5), or the key's provider is not the selected model (Settings → Models) |
+| `pnpm try:chat`: `port 8787 … is in use` / `port 3280 … is in use` | `try:chat` already runs in another terminal (stop it), or another program uses the port: `pnpm try:chat --port 3281` for DSH |
+| `pnpm try:chat` stops with `the profile install failed` | the last lines of the install are printed under it; run it again with `--reinstall` after fixing the cause (often the network) |
+| No `DSH is ready` after a few minutes | look at `.dsh-home-quickstart/dsh.log` |
+| Slack: the app has no **Messages** tab, or says sending messages is turned off | the app was not created from DSH's manifest (it turns the Messages tab on): create it again from **Copy manifest**, or turn on **App Home → Messages Tab** and reinstall the app |
+| Slack: **Verify and connect** fails | the Bot Token must be the `xoxb-` one (OAuth & Permissions), the App Token the `xapp-` one with `connections:write` (Basic Information), and the app installed to the workspace |
+| The bot only sends the link guide | the account is not linked yet, or the code expired (10 minutes): issue a new one (step 5) |
+| No notification | look at `cursor` in `.dsh-home-quickstart/storages/bridge_events.json` (it grows as rows change). Started by hand: `TABLE_BRIDGE_SERVICE_TOKEN` must be the token of the demo **now running** (new every run) — restart DSH with it |
+| By hand: `install.mjs` warns `dsh --version is "" …` | `DSH_BIN` is not set in this terminal |
+| By hand: `refusing to install into the personal DSH home` | pass `--home .dsh-home-quickstart` |
+| The AI does not answer | no model key (step 3), or the key's provider is not the selected model (Settings → Models) |
 
 ## Next
 

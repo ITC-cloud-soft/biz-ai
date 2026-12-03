@@ -23,6 +23,7 @@
     "demo": "node packages/testing/e2e/demo.mjs",
     "demo:en": "node examples/purchase-requests/demo/run.mjs --lang en",
     "demo:zh": "node examples/purchase-requests/demo/run.mjs --lang zh",
-    "demo:ja": "node examples/purchase-requests/demo/run.mjs --lang ja"
+    "demo:ja": "node examples/purchase-requests/demo/run.mjs --lang ja",
+    "try:chat": "node packages/table-bridge/demo/chat.mjs"
   }
 }

@@ -116,7 +116,8 @@ PASS  [ja] 3b another staff member asks about the same request → … "not foun
   別の社員 ← AI: PR-1041 はあなたの権限では見られません（見られるのはご自身の申請だけです）。…
 ```
 
-次へ：[自分の DSH で動かす](docs/QUICKSTART_DSH.ja.md)（本物のチャットとモデルで）、または自分の業務システムをつなぐ
+次へ：自分の Slack で見る。`pnpm try:chat` 1 つで見本のシステムと DSH が起動し、[QUICKSTART](docs/QUICKSTART_DSH.ja.md) に従って
+Slack（または Telegram・飛書など）とモデルをつなぐ。または自分の業務システムをつなぐ
 （[テーブル 1 つ + YAML 1 つ](packages/table-bridge)、または[導入 skill](#導入-skill-で業務システムに組み込む)）。
 
 ### すべて確かめる：`pnpm demo`

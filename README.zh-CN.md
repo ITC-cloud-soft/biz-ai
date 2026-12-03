@@ -115,7 +115,8 @@ PASS  [zh] 3b another staff member asks about the same request → … "not foun
   另一位员工 ← AI: 以你的权限看不到 PR-1041（你只能查看自己的申请）。请向申请人或其审批人确认。
 ```
 
-下一步：[在你自己的 DSH 上跑起来](docs/QUICKSTART_DSH.zh-CN.md)（接真实的聊天工具和模型），或者接上你自己的系统
+下一步：在你自己的 Slack 里看。`pnpm try:chat` 一条命令启动示例系统和 DSH，再按 [QUICKSTART](docs/QUICKSTART_DSH.zh-CN.md)
+接上 Slack（或飞书、钉钉、Telegram 等）和模型。或者接上你自己的系统
 （[一张表 + 一个 YAML](packages/table-bridge/README.zh-CN.md)，或[集成 skill](#用集成-skill-导入你的系统)）。
 
 ### 完整检查：`pnpm demo`
