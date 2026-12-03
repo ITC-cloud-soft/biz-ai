@@ -26,7 +26,7 @@ const EXTRA = process.argv.slice(2).filter((a) => /^--(auth-type|otp)=/.test(a))
 export const PACKAGES = [
   'packages/protocol', 'packages/dsh-core', 'packages/gateway', 'packages/help', 'packages/server-kit', 'packages/telemetry', 'packages/web-kit',
   'plugins/identity', 'plugins/tools', 'plugins/events', 'plugins/notify', 'plugins/approvals', 'plugins/assistant', 'plugins/memory',
-  'plugins/persona', 'plugins/reader',
+  'plugins/persona', 'plugins/reader', 'plugins/superagent-source',
 ]
 
 const sh = (cmd, args, cwd) => spawnSync(cmd, args, { cwd, encoding: 'utf8', shell: process.platform === 'win32' })

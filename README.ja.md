@@ -12,10 +12,12 @@
 [English](README.md) · **日本語** · [简体中文](README.zh-CN.md)
 
 **業務システムが、自分から声をかけてくる。**
-気づいて、関係する人にだけ知らせ、承認者に聞き、追いかける。職員一人ひとりのチャットで。
-決めるのは、いつも人。DeepSeek Harness（DSH）のプラグインとして作っています。
+気づいて、関係する人にだけ知らせ、承認者に聞き、追いかける。職員一人ひとりのチャット（LINE・Slack・Teams・Feishu など）で。
+決めるのは、いつも人。
 
-> DeepSeek の dsh-superagent は GitHub リポジトリの上で働きます。**Biz AI は、会社の既存の業務システムの中でエージェントを働かせます**（Bridge v1）。[`plugins/superagent-source`](plugins/superagent-source) を使えば、業務システムのイベントで dsh-superagent を動かすこともできます。手元に業務システムがなければ、[`packages/table-bridge`](packages/table-bridge) が設定ファイルひとつで、データベースのテーブル 1 つ（または Feishu の Bitable）を業務システムにします。
+**これは何か：** [DeepSeek Harness（DSH）](https://github.com/deepseek-ai/deepseek-harness) のプラグイン一式です。DSH は DeepSeek の
+エージェント実行環境です。プラグインを DSH に入れ、業務システムに小さなブリッジを足すと、DSH のエージェントが
+**その業務システムの中で、職員一人ひとりの権限のまま**働きます。
 
 ▶ **[ブラウザで見る — インストール不要](https://biz-ai.myaiportal.net/demo/speaks-first-ja.html)**
 
@@ -28,10 +30,48 @@
 AI は読んで、提案するだけ。確定・承認・支払いは人に残す。**プロンプトではなく、コードで守る**。
 業務ロジックは書き換えない。業務システムに小さなブリッジ（Bridge v1、適合性テスト 52 項目）を足す。
 録画は [`examples/purchase-requests`](examples/purchase-requests) を DSH 上で実際に動かしたもの（台本どおりに答えるモデル・モックのチャット・架空のデータ）。
+`pnpm demo:ja` で手元でも同じ流れを動かせます。
+
+### なぜ「プラグイン」なのか（AI 基盤をもう一つ作らない理由）
+
+- **新しく動かすものが増えない。** エージェント・モデル・チャットとの接続は DSH とそのプラグインのもの。Biz AI が足すのは
+  業務の部分だけです：聞いているのは誰か、何が起きたか、誰に知らせるか、誰が承認するか、AI が何を読んでよいか。
+- **必要な分だけ入れる。** 機能ごとに独立したプラグインです（`dsh plugin add`）。まず通知だけ、次に承認、準備ができたら AI の回答。
+  [最小のプラグイン構成](docs/QUICKSTART_DSH.ja.md#最小のプラグイン構成)を参照してください。
+- **主役は業務システムのまま。** データ・ルール・決定は業務システムに残ります。AI は聞いた人の権限で読み、提案しかできません。
+
+LangChain や Dify は、エージェントとその道具を新しく作るためのものです。Biz AI は、会社がすでに使っている業務システムと
+DSH から出発し、その業務システムの権限と承認をエージェントにも守らせます。
+
+| | |
+|---|---|
+| **DeepSeek Harness（DSH）** | DeepSeek のエージェント実行環境（エージェント・モデル・チャットとの接続・プラグイン）。別途インストールします。デモは手元にコピーを自動で入れます。 |
+| **Biz AI**（このリポジトリ） | DSH のプラグイン、業務システムが話す Bridge v1 プロトコル、それを足すための server kit、動かせる例 |
+| [**biz-ai-agent**](https://github.com/ITC-cloud-soft/biz-ai-agent) | Biz AI に、社内文書へ本人の権限で答える機能と、AI コーディングツールに新しいエージェントを作らせる skill を足したもの |
+| 任意 | [`superagent-source`](plugins/superagent-source)：業務のイベントで DeepSeek の dsh-superagent を起こす · [`table-bridge`](packages/table-bridge)：テーブル 1 つ + YAML 1 つ = 業務システム |
+
+<details>
+<summary><b>このリポジトリで使う言葉</b></summary>
+
+| 言葉 | 意味 |
+|---|---|
+| DSH | DeepSeek Harness。ここにあるものは全部これに差し込みます |
+| プラグイン | DSH が読み込むパッケージ（`dsh plugin add`）。私たちのものは npm の `@dsh-bridge/*` |
+| profile | DSH の環境に入れるプラグインとその設定（`cordis.patch.yml`）。[`profile/`](profile) が私たちのものを入れます |
+| dsh-im | DSH をチャットにつなぐプラグイン。[`vendor/dsh-im`](vendor/dsh-im) はそのフォークで、「指定した職員に送る」「二重に送らない」を足しています |
+| Bridge v1 | エージェントが業務システムの中で働くために、業務システムが足す小さな HTTP API（人・イベント・ツール・承認・提案） |
+| manifest | 業務システムの自己紹介（YAML）：役割・イベント・メッセージ・AI が呼べるツール |
+| 適合性テスト | Bridge v1 を正しく実装できているかを確かめる 52 項目の自動テスト（[`packages/protocol`](packages/protocol)） |
+| delegation（委任） | 一人のために発行する短命のトークン。AI はこれでその人の権限のまま読みます |
+| 提案 | AI が出す変更案（ステータスなど）。人が受け入れるまで反映されません |
+| 承認 | 人にしかできない決定。カードは承認者に届き、結果は業務システムに記録されます |
+
+</details>
 
 ⭐ **役に立ちそうなら、Star を押してください。** ほかの DSH 開発者が見つけやすくなります。
 
-[3 分で動かしてみる](#3-分で動かしてみる)（API キーもチャットのアカウントも不要） ·
+[5 分で動かしてみる](#5-分で動かしてみる)（API キーもチャットのアカウントも Docker も不要） ·
+[自分の DSH で動かす](docs/QUICKSTART_DSH.ja.md) ·
 [AI コーディングツール向けの導入 skill](#導入-skill-で業務システムに組み込む) ·
 [開発ガイドライン](docs/GUIDELINE.md) ·
 [技術解説](docs/slides/manual/biz-assistant-framework-technical-guide.md) ·
@@ -40,19 +80,48 @@ AI は読んで、提案するだけ。確定・承認・支払いは人に残�
 
 **モデルは選べます。** DeepSeek は既定値にすぎません。会話のモデルは DSH の Models 画面で、OpenAI・Azure OpenAI・Anthropic・DeepSeek・OpenAI 互換のゲートウェイ・自社で動かすサーバー（vLLM など）から選べます（DSH に同梱の `dsh-llm-pi-ai` アダプター）。Bridge v1 そのものは、どのモデルにも依存しません。デモは台本どおりに答えるモデルを使うので、API キーは要りません。
 
-## 3 分で動かしてみる
+## 5 分で動かしてみる
 
-API キーもチャットのアカウントも要りません。例の業務システム（設備点検、架空のデータ）と framework のプラグインが、
-**本物の DeepSeek Harness** の上で、台本どおりに答えるモデルとモックの LINE を相手に動きます。必要なのは Node 22.19 以上・pnpm・Docker です。
-DSH CLI は初回に、固定した版（0.2.2-rc.1）をチェックアウト内の `.dsh-cli/` に入れます（2 分ほど）。グローバルに入れた DSH には触りません。
+API キーもチャットのアカウントも Docker も要りません。上の録画と同じ購買申請が、**本物の DeepSeek Harness** の上で、
+台本どおりに答えるモデルとモックの LINE を相手に動きます（架空のデータ）。必要なのは Node 22.19 以上と pnpm 10 です。
+初回は固定した版の DSH CLI（0.2.2-rc.1、約 900 MB）をチェックアウト内の `.dsh-cli/` にダウンロードします。数分かかるのは最初の 1 回だけで、
+2 回目からは 1 分ほどです。ほかの場所に入れた DSH には触りません。
 
 ```sh
 git clone https://github.com/ITC-cloud-soft/biz-ai.git && cd biz-ai
 pnpm install
-pnpm demo        # Docker で使い捨ての PostgreSQL。会話の記録とシナリオごとの PASS / FAIL を表示
+pnpm demo:ja     # 手順ごとの PASS / FAIL のあと、会話の流れを表示（英語・中国語：demo:en / demo:zh）
 ```
 
-**手元の準備なしで：** [GitHub Codespaces で開いて](https://codespaces.new/ITC-cloud-soft/biz-ai) `pnpm demo` を実行します（dev container に Node 24・pnpm・PostgreSQL が入っています）。**Docker なしで：** 手元の PostgreSQL を指定します。`FW_TEST_DATABASE_URL=postgres://<user>:<password>@127.0.0.1:5432/postgres pnpm demo`（一時的なデータベースを作り、終わったら消します）。
+表示（抜粋）：
+
+```text
+PASS  [ja] 1 a request waited 3 days → … only the named approver gets the notice and the card [Approve] [Reject]
+PASS  [ja] 2 the approver taps Approve → recorded in the business system … → the requester is told
+PASS  [ja] 3a the requester asks → purchase_list_requests with the requester's own delegation → …
+PASS  [ja] 3b another staff member asks about the same request → … "not found" for them (404) → the AI says it cannot see it
+
+── 会話 (ja) ──
+  · [業務システム] PR-1041 が 3 日止まっている
+  承認者 ← システム: 【承認のお願い】購買申請
+      申請番号: PR-1041 · 品目: ノートPCスタンド × 2 · 金額: 12,800円 · 待ち日数: 3 日
+      [承認] [差戻] [業務Webで詳細を見る]
+  承認者 → ［承認］をタップ
+  · [業務システム] 記録：PR-1041 approved（チャネル im）
+  申請者 ← システム: 【ご報告】購買申請の結果
+  申請者 → "私の申請、どうなっていますか？"
+  申請者 ← AI: あなたの権限で購買申請を確認しました。PR-1041（ノートPCスタンド × 2、12,800円）は本日承認されました。…
+  別の社員 → "PR-1041 はどうなっていますか？"
+  別の社員 ← AI: PR-1041 はあなたの権限では見られません（見られるのはご自身の申請だけです）。…
+```
+
+次へ：[自分の DSH で動かす](docs/QUICKSTART_DSH.ja.md)（本物のチャットとモデルで）、または自分の業務システムをつなぐ
+（[テーブル 1 つ + YAML 1 つ](packages/table-bridge)、または[導入 skill](#導入-skill-で業務システムに組み込む)）。
+
+### すべて確かめる：`pnpm demo`
+
+`pnpm demo` は、もう一つの大きめの例（設備点検、17 シナリオ）を、Docker の使い捨て PostgreSQL で動かします
+（初回は DSH のダウンロード込みで 6 分ほど、2 回目からは 2 分ほど）。**手元の準備なしで：** [GitHub Codespaces で開いて](https://codespaces.new/ITC-cloud-soft/biz-ai) `pnpm demo` を実行します（dev container に Node 24・pnpm・PostgreSQL が入っています）。**Docker なしで：** 手元の PostgreSQL を指定します。`FW_TEST_DATABASE_URL=postgres://<user>:<password>@127.0.0.1:5432/postgres pnpm demo`（一時的なデータベースを作り、終わったら消します）。
 
 ![pnpm demo：職員と AI 社員の会話、最後に全シナリオの PASS](docs/images/pnpm-demo.gif)
 
@@ -253,7 +322,7 @@ pnpm validate                # OpenAPI の lint と、同梱の manifest の検�
 
 pnpm demo                    # 下のエンドツーエンドを Docker の使い捨て PostgreSQL で。結果を会話として表示
 
-# 実際の DSH でのエンドツーエンド（dsh CLI をグローバルにインストール、ローカルの PostgreSQL。モデルと LINE はモック）
+# 実際の DSH でのエンドツーエンド（チェックアウト内 .dsh-cli/ の固定版 DSH CLI か $DSH_BIN、ローカルの PostgreSQL。モデルと LINE はモック）
 FW_TEST_DATABASE_URL=postgres://<user>:<password>@127.0.0.1:5432/postgres pnpm run e2e
 
 # 自分の manifest

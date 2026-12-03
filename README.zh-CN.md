@@ -12,10 +12,11 @@
 [English](README.md) · [日本語](README.ja.md) · **简体中文**
 
 **业务系统会自己开口了。**
-它会发现问题，只告诉相关的人，去问批准人，一直跟进到底，就在每位员工自己的聊天工具里。
-拍板的永远是人。它以 DeepSeek Harness（DSH）插件的形式实现。
+它会发现问题，只告诉相关的人，去问批准人，一直跟进到底，就在每位员工自己的聊天工具里（飞书、企业微信、钉钉、Slack、LINE 等）。
+拍板的永远是人。
 
-> DeepSeek 的 dsh-superagent 在 GitHub 仓库上干活；**Biz AI 让 agent 在你公司现有的业务系统里干活**（Bridge v1）。借助 [`plugins/superagent-source`](plugins/superagent-source/README.zh-CN.md)，业务系统的事件也能唤醒 dsh-superagent。手边没有业务系统？[`packages/table-bridge`](packages/table-bridge/README.zh-CN.md) 只用一个配置文件，就把一张数据库表（或一张飞书多维表格）变成一个业务系统。
+**它是什么：** 一组 [DeepSeek Harness（DSH）](https://github.com/deepseek-ai/deepseek-harness) 插件。DSH 是 DeepSeek 的 agent 运行环境。
+把这些插件装进 DSH，再给你的业务系统加一座小桥，DSH 的 agent 就能**在这个系统里、按每位员工自己的权限**干活。
 
 ▶ **[在浏览器里直接看 —— 无需安装](https://biz-ai.myaiportal.net/zh/demo/speaks-first-zh.html)**
 
@@ -27,11 +28,49 @@
 
 AI 只负责读和提案，确认、审批、付款都留给人，**这一点由代码保证，不靠提示词**。
 不用重写业务逻辑，只要给业务系统加一座小桥：Bridge v1，配 52 项一致性检查。
-录屏是 [`examples/purchase-requests`](examples/purchase-requests) 在 DSH 上真实运行的结果，用的是脚本模型、模拟聊天和虚构数据。
+录屏是 [`examples/purchase-requests`](examples/purchase-requests) 在 DSH 上真实运行的结果，用的是脚本模型、模拟聊天和虚构数据；
+`pnpm demo:zh` 可以在你自己的电脑上重跑一遍。
+
+### 为什么做成插件，而不是另做一个 AI 平台
+
+- **不用另外搭东西。** agent、模型、聊天工具的连接，都来自 DSH 和它的插件。Biz AI 只补业务上的部分：
+  提问的人是谁、发生了什么、该告诉谁、谁来审批、AI 能读什么。
+- **要什么装什么。** 每个能力是一个独立的插件（`dsh plugin add`）：先只装通知，再加审批，准备好了再让 AI 回答问题。
+  见[最小插件组合](docs/QUICKSTART_DSH.zh-CN.md#最小插件组合)。
+- **业务系统说了算。** 数据、规则和决定都留在你的系统里。AI 只按提问者本人的权限读数据，只能提议。
+
+LangChain、Dify 这类工具帮你从零造一个 agent 和它的工具；Biz AI 从你公司已经在用的系统、你已经在用的 DSH 出发，
+让这些系统的权限和审批对 agent 同样有约束力。
+
+| | |
+|---|---|
+| **DeepSeek Harness（DSH）** | DeepSeek 的 agent 运行环境：agent、模型、聊天工具连接、插件。需要另外安装；演示会自动下载一份本地副本。 |
+| **Biz AI**（本仓库） | DSH 插件、业务系统要实现的 Bridge v1 协议、帮你实现它的 server kit，以及能直接跑的示例 |
+| [**biz-ai-agent**](https://github.com/ITC-cloud-soft/biz-ai-agent) | Biz AI，再加上按个人权限回答公司文档问题的能力，以及让 AI 编程工具照着做出新 agent 的 skill |
+| 可选 | [`superagent-source`](plugins/superagent-source/README.zh-CN.md)：让业务事件唤醒 DeepSeek 的 dsh-superagent · [`table-bridge`](packages/table-bridge/README.zh-CN.md)：一张数据库表 + 一个 YAML = 一个业务系统 |
+
+<details>
+<summary><b>本仓库里常见的词</b></summary>
+
+| 词 | 意思 |
+|---|---|
+| DSH | DeepSeek Harness，这里所有东西都插在它上面 |
+| 插件 | DSH 加载的包（`dsh plugin add`）；我们的插件在 npm 上叫 `@dsh-bridge/*` |
+| profile | 一个 DSH 环境里装了哪些插件、怎么配置（`cordis.patch.yml`）；[`profile/`](profile) 负责安装我们的插件 |
+| dsh-im | DSH 连接聊天工具的插件；[`vendor/dsh-im`](vendor/dsh-im) 是我们的分支，加了「发给指定员工」和「防止重复发送」 |
+| Bridge v1 | 业务系统要加的一小套 HTTP 接口，让 agent 能在里面干活：人员、事件、工具、审批、提案 |
+| manifest | 业务系统对自己的说明（YAML）：角色、事件、消息、AI 能调用的工具 |
+| 一致性检查 | 52 项自动检查，确认 Bridge v1 实现得对（[`packages/protocol`](packages/protocol)） |
+| delegation（委托） | 为某一个人签发的短时令牌，AI 用它按这个人自己的权限读数据 |
+| 提案 | AI 建议的修改（比如改状态），要等人接受才生效 |
+| 审批 | 只能由人做的决定：卡片发给审批人，结果记进你的业务系统 |
+
+</details>
 
 ⭐ **如果觉得有用，请点一下 Star** —— 这能帮其他 DSH 开发者找到它。
 
-[3 分钟跑起来看看](#3-分钟跑起来看看)（不需要 API key，也不需要聊天账号） ·
+[5 分钟跑起来看看](#5-分钟跑起来看看)（不需要 API key、聊天账号，也不需要 Docker） ·
+[在你自己的 DSH 上跑起来](docs/QUICKSTART_DSH.zh-CN.md) ·
 [给 AI 编程工具用的集成 skill](#用集成-skill-导入你的系统) ·
 [开发指南](docs/GUIDELINE.zh-CN.md) ·
 [技术解说](docs/slides/manual/biz-assistant-framework-technical-guide.zh-CN.md) ·
@@ -40,23 +79,52 @@ AI 只负责读和提案，确认、审批、付款都留给人，**这一点由
 
 **模型可以自己选。** DeepSeek 只是默认值。对话模型在 DSH 的 Models 页面设置，可以用 OpenAI、Azure OpenAI、Anthropic、DeepSeek、OpenAI 兼容网关或自建服务器（vLLM 等），通过 DSH 自带的 `dsh-llm-pi-ai` 适配器接入。Bridge v1 本身不依赖任何模型。演示用的是脚本模型，不需要 key。
 
-## 3 分钟跑起来看看
+## 5 分钟跑起来看看
 
-不需要 API key，也不需要聊天账号：示例业务系统（设备点检，数据全部虚构）和 framework 的插件运行在**真实的 DeepSeek Harness** 上，
-对面是按脚本回答的模型和模拟的 LINE。需要 Node 22.19+、pnpm 和 Docker。
-第一次运行时会把固定版本的 DSH CLI（0.2.2-rc.1）装进仓库里的 `.dsh-cli/`（约 2 分钟），不会动你全局安装的 DSH。
+不需要 API key、聊天账号，也不需要 Docker：就是上面录屏里那份采购申请，跑在**真实的 DeepSeek Harness** 上，
+对面是按脚本回答的模型和模拟的 LINE（数据全部虚构）。需要 Node 22.19+ 和 pnpm 10。
+第一次运行会把固定版本的 DSH CLI（0.2.2-rc.1，约 900 MB）下载到仓库里的 `.dsh-cli/`，要几分钟，只有第一次；之后每次约 1 分钟。
+不会动你在别处安装的 DSH。
 
 ```sh
 git clone https://github.com/ITC-cloud-soft/biz-ai.git && cd biz-ai
 pnpm install
-pnpm demo        # 用 Docker 起一个临时 PostgreSQL；打印对话记录和每个场景的 PASS / FAIL
+pnpm demo:zh     # 先打印每一步的 PASS / FAIL，再打印整段对话（英文、日文：demo:en / demo:ja）
 ```
 
-**不想在本机准备环境：** [在 GitHub Codespaces 里打开](https://codespaces.new/ITC-cloud-soft/biz-ai)，运行 `pnpm demo`（dev container 自带 Node 24、pnpm 和 PostgreSQL）。**没有 Docker：** 指定你已有的 PostgreSQL：`FW_TEST_DATABASE_URL=postgres://<user>:<password>@127.0.0.1:5432/postgres pnpm demo`（会建一个临时数据库，结束后删除）。
+输出（节选）：
+
+```text
+PASS  [zh] 1 a request waited 3 days → … only the named approver gets the notice and the card [Approve] [Reject]
+PASS  [zh] 2 the approver taps Approve → recorded in the business system … → the requester is told
+PASS  [zh] 3a the requester asks → purchase_list_requests with the requester's own delegation → …
+PASS  [zh] 3b another staff member asks about the same request → … "not found" for them (404) → the AI says it cannot see it
+
+── 对话 (zh) ──
+  · [业务系统] PR-1041 已经等了 3 天
+  审批人 ← 系统: 【请审批】采购申请
+      申请编号: PR-1041 · 物品: 笔记本支架 × 2 · 金额: ¥12,800 · 已等待: 3 天
+      [批准] [驳回] [在业务系统中查看详情]
+  审批人 → 点了 [批准]
+  · [业务系统] 已记录：PR-1041 approved（渠道 im）
+  申请人 ← 系统: 【通知】采购申请已处理
+  申请人 → "我的申请到哪一步了？"
+  申请人 ← AI: 已用你的权限查询采购申请：PR-1041（笔记本支架 × 2，¥12,800）今天已批准。你无需其他操作。
+  另一位员工 → "PR-1041 现在到哪一步了？"
+  另一位员工 ← AI: 以你的权限看不到 PR-1041（你只能查看自己的申请）。请向申请人或其审批人确认。
+```
+
+下一步：[在你自己的 DSH 上跑起来](docs/QUICKSTART_DSH.zh-CN.md)（接真实的聊天工具和模型），或者接上你自己的系统
+（[一张表 + 一个 YAML](packages/table-bridge/README.zh-CN.md)，或[集成 skill](#用集成-skill-导入你的系统)）。
+
+### 完整检查：`pnpm demo`
+
+`pnpm demo` 跑的是另一个更大的示例：设备点检，17 个场景，用 Docker 起一个临时 PostgreSQL
+（第一次连同 DSH 下载约 6 分钟，之后约 2 分钟）。**不想在本机准备环境：** [在 GitHub Codespaces 里打开](https://codespaces.new/ITC-cloud-soft/biz-ai)，运行 `pnpm demo`（dev container 自带 Node 24、pnpm 和 PostgreSQL）。**没有 Docker：** 指定你已有的 PostgreSQL：`FW_TEST_DATABASE_URL=postgres://<user>:<password>@127.0.0.1:5432/postgres pnpm demo`（会建一个临时数据库，结束后删除）。
 
 ![pnpm demo：员工与 AI 员工的对话，最后各场景 PASS](docs/images/pnpm-demo.gif)
 
-输出的对话节选（示例系统是日语）：员工提问，系统发现问题，AI 员工去找该做决定的人，由人来决定。
+输出的对话节选（这个示例系统是日语的）：员工提问，系统发现问题，AI 员工去找该做决定的人，由人来决定。
 
 ```text
 manager（設備責任者） ▶ 期限切れの点検は？
@@ -247,7 +315,7 @@ pnpm validate                # 检查 OpenAPI 并校验内置的 manifest
 
 pnpm demo                    # 即下面的端到端测试，用 Docker 临时 PostgreSQL，以对话形式输出
 
-# 在真实 DSH 上端到端测试（全局安装 dsh CLI、本地 PostgreSQL；模型和 LINE 使用 mock）
+# 在真实 DSH 上端到端测试（使用仓库内 .dsh-cli/ 里固定版本的 DSH CLI 或 $DSH_BIN、本地 PostgreSQL；模型和 LINE 使用 mock）
 FW_TEST_DATABASE_URL=postgres://<user>:<password>@127.0.0.1:5432/postgres pnpm run e2e
 
 # 校验你自己的 manifest

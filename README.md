@@ -13,9 +13,11 @@
 
 **Your business system speaks first.**
 It notices what needs attention, tells only the people concerned, asks the approver and follows up —
-in each employee's own chat. People still decide. Built as plugins for DeepSeek Harness (DSH).
+in each employee's own chat (Feishu, WeCom, DingTalk, Slack, LINE …). People still decide.
 
-> DeepSeek's dsh-superagent works on a GitHub repository; **Biz AI lets agents work inside your company's existing business systems** (Bridge v1). [`plugins/superagent-source`](plugins/superagent-source) lets a business system's events wake dsh-superagent too. No business system at hand? [`packages/table-bridge`](packages/table-bridge) turns one database table (or a Feishu Bitable) into one with a single configuration file.
+**What it is:** a set of plugins for [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/deepseek-harness), DeepSeek's
+agent runtime. Add them to DSH, give your business system a small bridge, and the DSH agent works **inside that system,
+with each employee's own permissions**.
 
 ▶ **[Watch it in your browser — no install](https://biz-ai.myaiportal.net/en/demo/speaks-first-en.html)**
 
@@ -27,11 +29,50 @@ in each employee's own chat. People still decide. Built as plugins for DeepSeek 
 
 The AI reads and proposes; confirming, approving and paying stay with people — **enforced by code, not prompts**.
 No rewrite of business logic: your system adds a small bridge (Bridge v1, 52 conformance checks).
-The recording is a real run of [`examples/purchase-requests`](examples/purchase-requests) on DSH with a scripted model and a mock chat (fictional data).
+The recording is a real run of [`examples/purchase-requests`](examples/purchase-requests) on DSH with a scripted model and a mock chat (fictional data);
+`pnpm demo:en` replays it on your machine.
+
+### Why plugins, not another AI platform
+
+- **Nothing extra to run.** The agent, the models and the chat connections come from DSH and its plugins. Biz AI adds only
+  the business parts: who the person is, what happened, who must be told, who approves, what the AI may read.
+- **Take what you need.** Each capability is its own plugin (`dsh plugin add`): notifications first, approvals next, AI
+  answers when you are ready — see the [minimum plugin sets](docs/QUICKSTART_DSH.md#minimum-plugin-sets).
+- **Your system stays in charge.** It keeps the data, the rules and the decisions. The AI reads with the asker's own rights
+  and can only propose.
+
+Agent builders such as LangChain or Dify help you build a new agent and its tools. Biz AI starts from the systems your company
+already runs and the DSH you already use, and makes those systems' permissions and approvals binding on the agent.
+
+| | |
+|---|---|
+| **DeepSeek Harness (DSH)** | DeepSeek's agent runtime: the agent, models, chat connections, plugins. Installed separately; the demos download a local copy. |
+| **Biz AI** (this repository) | the DSH plugins, the Bridge v1 protocol your system speaks, a server kit that adds it, and runnable examples |
+| [**biz-ai-agent**](https://github.com/ITC-cloud-soft/biz-ai-agent) | Biz AI plus answers from company documents with each person's permissions, and a skill that lets an AI coding tool build a new agent |
+| optional | [`superagent-source`](plugins/superagent-source): business events wake DeepSeek's dsh-superagent · [`table-bridge`](packages/table-bridge): one database table + one YAML file = a business system |
+
+<details>
+<summary><b>Words used in this repository</b></summary>
+
+| word | meaning |
+|---|---|
+| DSH | DeepSeek Harness, the agent runtime everything here plugs into |
+| plugin | a package DSH loads (`dsh plugin add`); ours are on npm as `@dsh-bridge/*` |
+| profile | a DSH home's set of plugins and their settings (`cordis.patch.yml`); [`profile/`](profile) installs ours |
+| dsh-im | the DSH plugin that connects chat apps; [`vendor/dsh-im`](vendor/dsh-im) is our fork, which adds sending to a named employee and duplicate-safe sends |
+| Bridge v1 | the small HTTP API your business system adds so the agent can work in it: people, events, tools, approvals, proposals |
+| manifest | your system's description of itself for Bridge v1 (YAML): roles, events, messages, the tools the AI may call |
+| conformance | 52 automated checks that a Bridge v1 implementation behaves correctly ([`packages/protocol`](packages/protocol)) |
+| delegation | a short-lived token issued for one person, so the AI reads with that person's own rights |
+| proposal | a change the AI suggests (for example a status); it waits until a person accepts it |
+| approval | a decision only a person makes: the card goes to the approver, the result is recorded in your system |
+
+</details>
 
 ⭐ **If this is useful, please click Star** — it helps other DSH developers find it.
 
-[See it in 3 minutes](#see-it-in-3-minutes) (no API key, no chat account) ·
+[See it in 5 minutes](#see-it-in-5-minutes) (no API key, no chat account, no Docker) ·
+[Run it on your own DSH](docs/QUICKSTART_DSH.md) ·
 [Integration skill for AI coding agents](#bring-it-into-your-system-with-the-integration-skill) ·
 [Development guideline](docs/GUIDELINE.en.md) ·
 [Choose the conversation model](docs/MODELS.md) ·
@@ -41,21 +82,50 @@ The recording is a real run of [`examples/purchase-requests`](examples/purchase-
 
 **Models: your choice.** DeepSeek is only the default. The conversation model is set on DSH's Models page: OpenAI, Azure OpenAI, Anthropic, DeepSeek, any OpenAI-compatible gateway or a self-hosted server (vLLM and the like), through the `dsh-llm-pi-ai` adapter that ships with DSH. Bridge v1 itself does not depend on any model. The demos use a scripted model and need no key.
 
-## See it in 3 minutes
+## See it in 5 minutes
 
-No API key, no chat account: the example business system (equipment inspection, fictional data) and the framework plugins run on
-a **real DeepSeek Harness** with a scripted model and a mock LINE. Needs Node 22.19+, pnpm and Docker. The first run installs
-the pinned DSH CLI (0.2.2-rc.1) into `.dsh-cli/` inside the checkout (about 2 minutes); a DSH you installed globally is not touched.
+No API key, no chat account, no Docker: the purchase request of the recording above, on a **real DeepSeek Harness** with a
+scripted model and a mock LINE (fictional data). Needs Node 22.19+ and pnpm 10. The first run downloads the pinned DSH CLI
+(0.2.2-rc.1, about 900 MB) into `.dsh-cli/` inside the checkout — a few minutes, once; after that a run takes about a minute.
+A DSH you installed elsewhere is not touched.
 
 ```sh
 git clone https://github.com/ITC-cloud-soft/biz-ai.git && cd biz-ai
 pnpm install
-pnpm demo        # a throwaway PostgreSQL in Docker; prints the conversation and PASS / FAIL per scenario
+pnpm demo:en     # or demo:zh / demo:ja — prints a PASS / FAIL per step, then the conversation
 ```
 
-**No local setup:** [open it in GitHub Codespaces](https://codespaces.new/ITC-cloud-soft/biz-ai) and run `pnpm demo` — the dev container brings Node 24, pnpm and PostgreSQL. **No Docker:** point the demo at a PostgreSQL you have, `FW_TEST_DATABASE_URL=postgres://<user>:<password>@127.0.0.1:5432/postgres pnpm demo` (a temporary database is created and dropped).
+What it prints (shortened):
 
-What it prints (the example system serves a Japanese facility, so its messages are Japanese):
+```text
+PASS  [en] 1 a request waited 3 days → … only the named approver gets the notice and the card [Approve] [Reject]
+PASS  [en] 2 the approver taps Approve → recorded in the business system … → the requester is told
+PASS  [en] 3a the requester asks → purchase_list_requests with the requester's own delegation → …
+PASS  [en] 3b another staff member asks about the same request → … "not found" for them (404) → the AI says it cannot see it
+
+── the conversation (en) ──
+  · [business system] PR-1041 has waited 3 days
+  Approver ← system: [For your approval] Purchase request
+      Request: PR-1041 · Item: Laptop stand × 2 · Amount: ¥12,800 · Waiting: 3 days
+      [Approve] [Reject] [View details in the web app]
+  Approver → taps [Approve]
+  · [business system] recorded: PR-1041 approved (channel im)
+  Requester ← system: [FYI] Purchase request decided
+  Requester → "Where is my request?"
+  Requester ← AI: I checked Purchase Requests with your access: PR-1041 (Laptop stand × 2, ¥12,800) was approved today. …
+  Another employee → "Where is PR-1041?"
+  Another employee ← AI: I can't see PR-1041 with your access — you can only see your own requests. …
+```
+
+Next: [run it on your own DSH](docs/QUICKSTART_DSH.md) with a real chat app and model, or connect your own system
+([one table + one YAML file](packages/table-bridge), or [the integration skill](#bring-it-into-your-system-with-the-integration-skill)).
+
+### The full check: `pnpm demo`
+
+`pnpm demo` runs a second, larger example — equipment inspection, 17 scenarios — on a throwaway PostgreSQL in Docker
+(first run about 6 minutes including the DSH download, later about 2). **No local setup:** [open it in GitHub Codespaces](https://codespaces.new/ITC-cloud-soft/biz-ai) and run `pnpm demo` — the dev container brings Node 24, pnpm and PostgreSQL. **No Docker:** point it at a PostgreSQL you have, `FW_TEST_DATABASE_URL=postgres://<user>:<password>@127.0.0.1:5432/postgres pnpm demo` (a temporary database is created and dropped).
+
+What it prints (that example system serves a Japanese facility, so its messages are Japanese):
 
 ![pnpm demo: the conversation between employees and the AI employee, then PASS for every scenario](docs/images/pnpm-demo.gif)
 
@@ -244,7 +314,7 @@ pnpm validate                # lint the OpenAPI and validate the bundled manifes
 
 pnpm demo                    # the end-to-end run below, with a throwaway PostgreSQL in Docker, printed as a conversation
 
-# end to end on a real DSH (dsh CLI installed globally, local PostgreSQL; mocks for the model and LINE)
+# end to end on a real DSH (the pinned local DSH CLI in .dsh-cli/, or $DSH_BIN; local PostgreSQL; mocks for the model and LINE)
 FW_TEST_DATABASE_URL=postgres://<user>:<password>@127.0.0.1:5432/postgres pnpm run e2e
 
 # a manifest of your own
