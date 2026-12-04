@@ -85,7 +85,9 @@ dsh-im 用 Socket Mode 连接 Slack：不需要公网 URL、webhook 或应用审
 
 1. 在第 2 步打开的 DSH 页面：左侧栏 **IM bots** → **Slack** → **Start setup** → **Copy manifest**，再点
    **Open Slack app creation**（打开 [api.slack.com/apps](https://api.slack.com/apps?new_app=1)）。
-2. 在 Slack：**From a manifest** → 选择你的 workspace → 粘贴 manifest（YAML）→ **Next** → **Create**。
+2. 在 Slack：**Create New App** → **Paste a manifest**（在 *From scratch* 下面）→ **Continue** → 切到 **YAML** 标签，用 manifest 替换示例
+   → 选择你的 workspace → **Next** → **Create**。如果 Slack 先显示「登录到你的 workspace」，就在这个浏览器里登录那个 workspace，
+   再重新打开 [api.slack.com/apps](https://api.slack.com/apps?new_app=1)（那里的「打开」按钮只会启动 Slack 应用，不会回到这一页）。
 3. **Install App**（左侧菜单）→ **Install to *你的 workspace*** → **Allow**。然后 **OAuth & Permissions** → 复制
    **Bot User OAuth Token**（`xoxb-…`）。
 4. **Basic Information** → **App-Level Tokens** → **Generate Token and Scopes** → 随便起个名字，**Add Scope** 选 `connections:write` →
@@ -132,7 +134,7 @@ node packages/table-bridge/demo/try.mjs link amy
 它会打印一个六位数的码，10 分钟内有效，只能用一次。
 
 1. 在 Slack 里打开这个应用（侧栏 **Apps** → **DeepSeek Harness**，或搜索它的名字）→ **Messages**，发送 `link 123456`
-   （换成你的码；`绑定 123456` 也可以）。机器人回复 "Your account is linked…"（示例系统的语言是英文）。
+   （换成你的码；`绑定 123456` 也可以）。机器人在同一个对话里回复 "Your account is linked…"（示例系统的语言是英文）。
    在此之前，任何消息都只会收到绑定说明。一个聊天账号只能绑定一个人。
 2. 现在做你的应用平时会做的事：给 amy 分配一个新请求（`try.mjs` 用普通 SQL 往演示的表里写一行）：
 
@@ -267,3 +269,6 @@ profile 会安装框架的全部 bundle（`profile/template/package.json`）。�
 - 用你自己的表代替演示：[packages/table-bridge/README.zh-CN.md](../packages/table-bridge/README.zh-CN.md) 的"用在你自己的表上"。
 - 接入你自己的业务系统：[GUIDELINE.zh-CN.md](GUIDELINE.zh-CN.md) 的 b 节，以及制作自己产品 profile 的 [profile/README.md](../profile/README.md)。
 - 让编码 agent 来完成接入：[docs/skill/biz-assistant-integration](skill/biz-assistant-integration/SKILL.md)。
+- 员工自己绑定聊天账号：这里用 `try.mjs link` 代替了你的业务网页。在你的系统里，每个登录的人点一个按钮（调用
+  `POST /bridge/v1/me/link-codes`）拿到绑定码，再发给机器人。`@dsh-bridge/web-kit` 已经有现成的页面（`SnsLinkPage`、`LinkCode`：按钮、
+  三步说明和本人的绑定列表）；没绑定的人给机器人发消息时，机器人也会告诉他怎么绑定。

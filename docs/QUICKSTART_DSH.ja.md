@@ -85,7 +85,9 @@ dsh-im は Slack に Socket Mode でつなぐ：公開 URL も webhook もアプ
 
 1. 手順 2 で開いた DSH の画面で：左のサイドバー **IM bots** → **Slack** → **Start setup** → **Copy manifest**、続けて
    **Open Slack app creation**（[api.slack.com/apps](https://api.slack.com/apps?new_app=1) が開く）。
-2. Slack で：**From a manifest** → 自分のワークスペースを選ぶ → manifest（YAML）を貼り付ける → **Next** → **Create**。
+2. Slack で：**Create New App** → **Paste a manifest**（*From scratch* の下）→ **Continue** → **YAML** タブで見本を manifest に置き換える
+   → 自分のワークスペースを選ぶ → **Next** → **Create**。先に「ワークスペースにサインインする」の画面が出たら、このブラウザでその
+   ワークスペースにサインインし、[api.slack.com/apps](https://api.slack.com/apps?new_app=1) を開き直す（そこの「開く」は Slack アプリを起動するだけで、この画面には戻らない）。
 3. **Install App**（左のメニュー）→ **Install to *ワークスペース名*** → **Allow**。続けて **OAuth & Permissions** で
    **Bot User OAuth Token**（`xoxb-…`）をコピーする。
 4. **Basic Information** → **App-Level Tokens** → **Generate Token and Scopes** → 名前は任意、**Add Scope** で `connections:write` →
@@ -135,7 +137,7 @@ node packages/table-bridge/demo/try.mjs link amy
 6 桁のコードが出る。10 分間、1 回だけ有効。
 
 1. Slack でアプリを開き（サイドバーの **Apps** → **DeepSeek Harness**、または名前で検索）→ **Messages** で `link 123456`
-   （自分のコード。`連携 123456` でもよい）を送る。ボットは「Your account is linked…」と返す（見本のシステムの言語は英語）。
+   （自分のコード。`連携 123456` でもよい）を送る。ボットは同じ会話で「Your account is linked…」と返す（見本のシステムの言語は英語）。
    それまでは、何を送っても連携の案内だけが返る。1 つのチャットのアカウントは 1 人にだけ連携できる。
 2. ここで、自分のアプリがふだん行うことをする：amy に新しい依頼を割り当てる（`try.mjs` がデモの表に普通の SQL で 1 行書く）：
 
@@ -275,3 +277,6 @@ profile はフレームワークの bundle をすべて入れる（`profile/temp
 - デモの代わりに自分の表で：[packages/table-bridge/README.md](../packages/table-bridge/README.md) の「Your own table」。
 - 自分の業務システムをつなぐ：[GUIDELINE.md](GUIDELINE.md) の b 章と、自分の製品 profile を作る [profile/README.md](../profile/README.md)。
 - コーディング agent に接続を任せる：[docs/skill/biz-assistant-integration](skill/biz-assistant-integration/SKILL.md)。
+- 社員は自分でチャットのアカウントを連携する：ここでは `try.mjs link` が業務 Web の画面の代わりだった。自分のシステムでは、サインインした
+  本人がボタン（`POST /bridge/v1/me/link-codes` を呼ぶ）でコードを受け取り、ボットに送る。`@dsh-bridge/web-kit` にその画面がある
+  （`SnsLinkPage`・`LinkCode`：ボタン、3 つの手順、本人の連携一覧）。まだ連携していない人がボットに話しかけると、ボットも連携の方法を返す。

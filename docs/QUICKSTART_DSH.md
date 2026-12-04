@@ -90,7 +90,10 @@ gives you, so there is nothing to tick by hand.
 
 1. In the DSH page from step 2: left sidebar **IM bots** → **Slack** → **Start setup** → **Copy manifest**, then
    **Open Slack app creation** (it opens [api.slack.com/apps](https://api.slack.com/apps?new_app=1)).
-2. In Slack: **From a manifest** → choose your workspace → paste the manifest (YAML) → **Next** → **Create**.
+2. In Slack: **Create New App** → **Paste a manifest** (under *From scratch*) → **Continue** → the **YAML** tab → replace the sample with
+   the manifest → choose your workspace → **Next** → **Create**. If Slack first shows *Sign in to your workspace*, sign in to the
+   workspace in this browser and open [api.slack.com/apps](https://api.slack.com/apps?new_app=1) again (choosing *Open* there starts
+   the Slack app instead).
 3. **Install App** (left menu) → **Install to *your workspace*** → **Allow**. Then **OAuth & Permissions** → copy the
    **Bot User OAuth Token** (`xoxb-…`).
 4. **Basic Information** → **App-Level Tokens** → **Generate Token and Scopes** → any name, **Add Scope** `connections:write` →
@@ -142,7 +145,8 @@ node packages/table-bridge/demo/try.mjs link amy
 It prints a six-digit code, valid for 10 minutes, once.
 
 1. In Slack, open the app (sidebar **Apps** → **DeepSeek Harness**, or search for its name) → **Messages**, and send
-   `link 123456` (your code). The bot answers "Your account is linked…". Before that, any message only gets the link guide.
+   `link 123456` (your code). The bot answers "Your account is linked…" in the same conversation. Before that, any message only
+   gets the link guide.
    One chat account links to one person.
 2. Now do what your app would do: give amy a new request (`try.mjs` writes one row into the demo's table with plain SQL):
 
@@ -151,7 +155,8 @@ It prints a six-digit code, valid for 10 minutes, once.
    ```
 
 3. Within about 10 seconds (table-bridge compares the table every 2 s, DSH reads events every 5 s) Slack shows the message of
-   the rule `when: { status: open }, notify: assignee`: "Request #… is waiting for you." with its action line and the signature
+   the rule `when: { status: open }, notify: assignee`: "Request #… is waiting for you." (greeted in this machine's time zone) with its
+   action line and the signature
    "— Requests AI assistant". Its link points to `BRIDGE_WEB_PUBLIC_URL` (default `http://127.0.0.1:3010`); this trial has no web
    app there, so the link does not open.
 
@@ -285,3 +290,7 @@ Optional bundles in the same profile: `bridge-assistant` (the AI panel inside th
 - Your own business system: [GUIDELINE.en.md](GUIDELINE.en.md) section b, and [profile/README.md](../profile/README.md) for your own
   product profile.
 - Let a coding agent do the integration: [docs/skill/biz-assistant-integration](skill/biz-assistant-integration/SKILL.md).
+- Your employees link their chat accounts themselves: here `try.mjs link` stood in for a page of your business web. In your system,
+  each signed-in person presses a button that calls `POST /bridge/v1/me/link-codes` and sends the code to the bot. `@dsh-bridge/web-kit`
+  has that page ready (`SnsLinkPage`, `LinkCode`: the button, the three steps and the person's own links); the bot also answers anyone
+  not linked yet with how to link.
