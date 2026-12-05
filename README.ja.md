@@ -11,12 +11,33 @@
 
 [English](README.md) · **日本語** · [简体中文](README.zh-CN.md)
 
-**業務システムが、自分から声をかけてくる。**
-気づいて、関係する人にだけ知らせ、承認者に聞き、追いかける。職員一人ひとりのチャット（LINE・Slack・Teams・Feishu など）で。
-決めるのは、いつも人。
+**業務システムに「AI 向けの説明書」を書くと、DSH のエージェントがそれを読んで動きます。何を読めるか、誰を呼ぶか、いつ自分から見に行くか、そして何に触れてはいけないか。**
+
+この説明書が **manifest**（YAML 1 枚）です。**書いていないことは、AI にはできません**。書き間違い（イベントに名前を入れた、
+宣言していないツールを playbook で使った など）は、配備の前に検証コマンドが止めます。
+
+```yaml
+# IT ヘルプデスクの例 packages/protocol/manifests/helpdesk.manifest.yaml から抜粋（一部の項目は省略）
+roles:
+  agent: { scope: assigned, delegation: propose }   # 担当者は自分の分だけ見る。AI はその人の代わりに「提案」まで
+events:
+  ticket.sla_breached:                              # 応答期限を過ぎた
+    payload: [ticketId, priority, minutesOver]      # イベントは ID と状態だけ。本文は運ばない
+    audience: { rule: assignee_or_leads }           # 誰に知らせるかは業務システムが決める
+    playbook: breach_followup                       # AI を起こして追いかけさせる。人の対応が要るときだけ報告
+tools:
+  - name: helpdesk_propose_escalation
+    access: propose                                 # AI の「書き込み」は提案だけ。人が採択して初めて反映
+```
+
+5 つの例（日報・設備点検・IT ヘルプデスク・在庫・勤怠）から始められます：[`packages/protocol/manifests/`](packages/protocol/manifests) ·
+検証：`node packages/protocol/bin/bridge-validate.mjs manifest <ファイル> --strict`
+
+だから、**業務システムが自分から声をかけてきます**。気づいて、関係する人にだけ知らせ、承認者に聞き、追いかける。
+職員一人ひとりのチャット（LINE・Slack・Teams・Feishu など）で。決めるのは、いつも人。
 
 **これは何か：** [DeepSeek Harness（DSH）](https://github.com/deepseek-ai/deepseek-harness) のプラグイン一式です。DSH は DeepSeek の
-エージェント実行環境です。プラグインを DSH に入れ、業務システムに小さなブリッジを足すと、DSH のエージェントが
+エージェント実行環境です。プラグインを DSH に入れ、業務システムに小さなブリッジ（Bridge v1）と manifest を足すと、DSH のエージェントが
 **その業務システムの中で、職員一人ひとりの権限のまま**働きます。
 
 ▶ **[ブラウザで見る — インストール不要](https://biz-ai.myaiportal.net/demo/speaks-first-ja.html)**
@@ -60,7 +81,7 @@ DSH から出発し、その業務システムの権限と承認をエージェ�
 | profile | DSH の環境に入れるプラグインとその設定（`cordis.patch.yml`）。[`profile/`](profile) が私たちのものを入れます |
 | dsh-im | DSH をチャットにつなぐプラグイン。[`vendor/dsh-im`](vendor/dsh-im) はそのフォークで、「指定した職員に送る」「二重に送らない」を足しています |
 | Bridge v1 | エージェントが業務システムの中で働くために、業務システムが足す小さな HTTP API（人・イベント・ツール・承認・提案） |
-| manifest | 業務システムの自己紹介（YAML）：役割・イベント・メッセージ・AI が呼べるツール |
+| manifest | 業務システムが AI に向けて書く説明書（YAML）：役割と AI の委任の上限・イベント・メッセージ・AI が呼べるツール・playbook（いつ AI を起こすか）。AI はここに書いたことしかできない |
 | 適合性テスト | Bridge v1 を正しく実装できているかを確かめる 52 項目の自動テスト（[`packages/protocol`](packages/protocol)） |
 | delegation（委任） | 一人のために発行する短命のトークン。AI はこれでその人の権限のまま読みます |
 | 提案 | AI が出す変更案（ステータスなど）。人が受け入れるまで反映されません |

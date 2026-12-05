@@ -11,12 +11,33 @@
 
 [English](README.md) · [日本語](README.ja.md) · **简体中文**
 
-**业务系统会自己开口了。**
-它会发现问题，只告诉相关的人，去问批准人，一直跟进到底，就在每位员工自己的聊天工具里（飞书、企业微信、钉钉、Slack、LINE 等）。
-拍板的永远是人。
+**给你的业务系统写一份「给 AI 看的说明书」，DSH 的 agent 就读懂了它：能查什么、该叫谁、什么时候主动去看，以及哪些事碰都不能碰。**
+
+这份说明书叫 **manifest**（一个 YAML）。**上面没写的，AI 做不了**；写错了（比如事件里放了姓名、playbook 用了没声明的工具），
+校验命令在部署前就会拦下。
+
+```yaml
+# 节选自 IT 工单示例 packages/protocol/manifests/helpdesk.manifest.yaml（省略了部分字段）
+roles:
+  agent: { scope: assigned, delegation: propose }   # 处理人只看分给自己的；AI 替他最多做到「提议」
+events:
+  ticket.sla_breached:                              # 工单超过响应时限
+    payload: [ticketId, priority, minutesOver]      # 事件只带 ID 和状态，不带正文
+    audience: { rule: assignee_or_leads }           # 通知谁，由业务系统决定
+    playbook: breach_followup                       # 叫醒 AI 去跟进；只在需要人处理时才报告
+tools:
+  - name: helpdesk_propose_escalation
+    access: propose                                 # AI 唯一的「写」是一条提议，人采纳才生效
+```
+
+从 5 个示例开始（日报、设备点检、IT 工单、库存、考勤）：[`packages/protocol/manifests/`](packages/protocol/manifests) ·
+校验：`node packages/protocol/bin/bridge-validate.mjs manifest <文件> --strict`
+
+于是，**业务系统会自己开口了**：发现问题，只告诉相关的人，去问批准人，一直跟进到底，就在每位员工自己的聊天工具里
+（飞书、企业微信、钉钉、Slack、LINE 等）。拍板的永远是人。
 
 **它是什么：** 一组 [DeepSeek Harness（DSH）](https://github.com/deepseek-ai/deepseek-harness) 插件。DSH 是 DeepSeek 的 agent 运行环境。
-把这些插件装进 DSH，再给你的业务系统加一座小桥，DSH 的 agent 就能**在这个系统里、按每位员工自己的权限**干活。
+把这些插件装进 DSH，再给你的业务系统加一座小桥（Bridge v1）和一份 manifest，DSH 的 agent 就能**在这个系统里、按每位员工自己的权限**干活。
 
 ▶ **[在浏览器里直接看 —— 无需安装](https://biz-ai.myaiportal.net/zh/demo/speaks-first-zh.html)**
 
@@ -59,7 +80,7 @@ LangChain、Dify 这类工具帮你从零造一个 agent 和它的工具；Biz A
 | profile | 一个 DSH 环境里装了哪些插件、怎么配置（`cordis.patch.yml`）；[`profile/`](profile) 负责安装我们的插件 |
 | dsh-im | DSH 连接聊天工具的插件；[`vendor/dsh-im`](vendor/dsh-im) 是我们的分支，加了「发给指定员工」和「防止重复发送」 |
 | Bridge v1 | 业务系统要加的一小套 HTTP 接口，让 agent 能在里面干活：人员、事件、工具、审批、提案 |
-| manifest | 业务系统对自己的说明（YAML）：角色、事件、消息、AI 能调用的工具 |
+| manifest | 业务系统写给 AI 看的说明（YAML）：角色和 AI 委托的上限、事件、消息、AI 能调用的工具、playbook（什么时候叫醒 AI）。AI 只能做这里写了的事 |
 | 一致性检查 | 52 项自动检查，确认 Bridge v1 实现得对（[`packages/protocol`](packages/protocol)） |
 | delegation（委托） | 为某一个人签发的短时令牌，AI 用它按这个人自己的权限读数据 |
 | 提案 | AI 建议的修改（比如改状态），要等人接受才生效 |

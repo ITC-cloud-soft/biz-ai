@@ -11,12 +11,34 @@
 
 **English** · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
-**Your business system speaks first.**
-It notices what needs attention, tells only the people concerned, asks the approver and follows up —
-in each employee's own chat (Feishu, WeCom, DingTalk, Slack, LINE …). People still decide.
+**Write your business system a spec the AI reads, and the DSH agent understands it: what it may read, whom to call,
+when to look on its own — and what it must never touch.**
+
+The spec is a **manifest** (one YAML file). **What is not in it, the AI cannot do**; mistakes (a name in an event, a playbook
+using an undeclared tool) are stopped by the validator before deployment.
+
+```yaml
+# excerpt from the IT helpdesk example, packages/protocol/manifests/helpdesk.manifest.yaml (some keys omitted)
+roles:
+  agent: { scope: assigned, delegation: propose }   # agents see their own tickets; the AI may at most propose for them
+events:
+  ticket.sla_breached:                              # a ticket is past its response time
+    payload: [ticketId, priority, minutesOver]      # events carry IDs and status, never free text
+    audience: { rule: assignee_or_leads }           # who is told is decided by the business system
+    playbook: breach_followup                       # wake the AI to follow up; it reports only when a person must act
+tools:
+  - name: helpdesk_propose_escalation
+    access: propose                                 # the AI's only "write" is a proposal a person adopts
+```
+
+Start from five examples (daily reports, equipment inspection, IT helpdesk, inventory, attendance): [`packages/protocol/manifests/`](packages/protocol/manifests) ·
+validate: `node packages/protocol/bin/bridge-validate.mjs manifest <file> --strict`
+
+So **your business system speaks first**: it notices what needs attention, tells only the people concerned, asks the approver
+and follows up — in each employee's own chat (Feishu, WeCom, DingTalk, Slack, LINE …). People still decide.
 
 **What it is:** a set of plugins for [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/deepseek-harness), DeepSeek's
-agent runtime. Add them to DSH, give your business system a small bridge, and the DSH agent works **inside that system,
+agent runtime. Add them to DSH, give your business system a small bridge (Bridge v1) and a manifest, and the DSH agent works **inside that system,
 with each employee's own permissions**.
 
 ▶ **[Watch it in your browser — no install](https://biz-ai.myaiportal.net/en/demo/speaks-first-en.html)**
@@ -61,7 +83,7 @@ already runs and the DSH you already use, and makes those systems' permissions a
 | profile | a DSH home's set of plugins and their settings (`cordis.patch.yml`); [`profile/`](profile) installs ours |
 | dsh-im | the DSH plugin that connects chat apps; [`vendor/dsh-im`](vendor/dsh-im) is our fork, which adds sending to a named employee and duplicate-safe sends |
 | Bridge v1 | the small HTTP API your business system adds so the agent can work in it: people, events, tools, approvals, proposals |
-| manifest | your system's description of itself for Bridge v1 (YAML): roles, events, messages, the tools the AI may call |
+| manifest | your system's spec for the AI (YAML): roles and the AI's delegation ceiling, events, messages, the tools the AI may call, playbooks (when to wake the AI). The AI can do only what is written here |
 | conformance | 52 automated checks that a Bridge v1 implementation behaves correctly ([`packages/protocol`](packages/protocol)) |
 | delegation | a short-lived token issued for one person, so the AI reads with that person's own rights |
 | proposal | a change the AI suggests (for example a status); it waits until a person accepts it |
