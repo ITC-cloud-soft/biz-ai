@@ -125,6 +125,12 @@ importers:
         specifier: workspace:*
         version: link:../../packages/dsh-core
 
+  plugins/completions:
+    devDependencies:
+      '@dsh-bridge/dsh-core':
+        specifier: workspace:*
+        version: link:../../packages/dsh-core
+
   plugins/events:
     devDependencies:
       '@dsh-bridge/dsh-core':
