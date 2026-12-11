@@ -14,6 +14,8 @@
 **Write your business system a spec the AI reads, and the DSH agent understands it: what it may read, whom to call,
 when to look on its own — and what it must never touch.**
 
+⭐ **If this is useful, please click Star** — it helps other DSH developers find it.
+
 The spec is a **manifest** (one YAML file). **What is not in it, the AI cannot do**; mistakes (a name in an event, a playbook
 using an undeclared tool) are stopped by the validator before deployment.
 
@@ -90,8 +92,6 @@ already runs and the DSH you already use, and makes those systems' permissions a
 | approval | a decision only a person makes: the card goes to the approver, the result is recorded in your system |
 
 </details>
-
-⭐ **If this is useful, please click Star** — it helps other DSH developers find it.
 
 [See it in 5 minutes](#see-it-in-5-minutes) (no API key, no chat account, no Docker) ·
 [Run it on your own DSH](docs/QUICKSTART_DSH.md) ·
