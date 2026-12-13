@@ -2,7 +2,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md)
 
-You have a table — `requests (id, title, status, assignee, updated_at)` in SQLite or PostgreSQL, or a Feishu Bitable.
+You have a table — `requests (id, title, status, assignee, updated_at)` in SQLite, PostgreSQL or MySQL, or a Feishu Bitable.
 Write one small YAML file. No backend code. table-bridge serves that table as a **Biz AI business system** (Bridge v1):
 
 - **it speaks first** — when a row's status changes to one you named, the right person hears about it in their own chat;
@@ -78,7 +78,7 @@ rule names it, becomes an event. Your app keeps writing the table exactly as bef
 | key | what |
 |---|---|
 | `system` | `id`, `name`, `locale`, `timezone` of the manifest (defaults from the table name) |
-| `database` | `kind: sqlite` + `file` (created when missing), or `kind: postgres` + `url: ${DATABASE_URL}`. The Bridge keeps its state here (`bridge_*` and `table_bridge_*` tables); for a SQL table, the table is here too |
+| `database` | `kind: sqlite` + `file` (created when missing), or `kind: postgres` / `kind: mysql` + `url: ${DATABASE_URL}`. The Bridge keeps its state here (`bridge_*` and `table_bridge_*` tables); for a SQL table, the table is here too |
 | `table` | `name`, `primaryKey` (+ `keyType: integer \| text`), `statuses` (every value of the status column), `columns.status` / `assignee` / `requester` / `updatedAt`, `label`, `entity` (event prefix, default the table name in the singular), `link` (a web path or https URL with `{id}`, default `/api/records/{id}`) |
 | `read.columns` | the only columns the AI may read; `read.pii`: the highest personal-information class they hold (`none`, `personal`, …) |
 | `access.<role>` | who sees which rows, for `admin`, `manager`, `staff`: `all`, `none`, `"assignee = :userId"` (`and`, `col = 'value'`, `col = 42`), `{ column: ':userId' }`, or a list of those (any of them) |
@@ -152,6 +152,7 @@ as `agent_note` proposals a manager marks read or dismisses.
 | backend | verified | not verified |
 |---|---|---|
 | SQLite (`node:sqlite`, a file) | the conformance suite of `@dsh-bridge/protocol`: 52 / 52; the behaviour tests; `npm run demo` | — |
+| MySQL (`mysql2`) | 52 / 52 on MySQL 8.4.10. Indexed IDs use `varchar(191)` with utf8mb4. | MariaDB and other MySQL versions |
 | PostgreSQL (`pg`) | the conformance suite: 52 / 52 on PostgreSQL 16 (`FW_TEST_DATABASE_URL`) | other versions |
 | Feishu / Lark Bitable | the conformance suite 52 / 52 and the behaviour tests **against a fake of the Feishu open API** (`test/fake-feishu.mjs`: the tenant access token, `records/search`, reading and updating one record, shaped as the public documentation describes) | **a real Feishu / Lark tenant**: permissions, rate limits, field types beyond text / single select / person, the token's real expiry |
 
@@ -176,6 +177,8 @@ give each user `ref: ou_…`. The Bridge state stays in a local SQLite file.
 
 ```sh
 pnpm --filter @dsh-bridge/table-bridge test
+# MySQL uses a fresh temporary database. The test account needs create/drop privileges.
+FW_TEST_MYSQL_URL=mysql://<user>:<password>@<host>:3306/<db> pnpm --filter @dsh-bridge/table-bridge test
 FW_TEST_DATABASE_URL=postgres://<user>:<password>@<host>:5432/<db> pnpm --filter @dsh-bridge/table-bridge test   # + PostgreSQL
 ```
 

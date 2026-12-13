@@ -3,7 +3,9 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { dropDatabase, ensureDatabase, createPool } from '@dsh-bridge/server-kit'
+import { randomUUID } from 'node:crypto'
+import { q } from '../src/sql.mjs'
+import { createMysqlPool, ensureMysqlDatabase, dropMysqlDatabase, dropDatabase, ensureDatabase, createPool } from '@dsh-bridge/server-kit'
 import { createTableBridge, loadConfig } from '../src/index.mjs'
 import { startFakeFeishu } from './fake-feishu.mjs'
 
@@ -14,6 +16,7 @@ const ENV = { TABLE_BRIDGE_SERVICE_TOKEN: SERVICE_TOKEN, TABLE_BRIDGE_BFF_SECRET
 
 export const TABLE_SQL = {
   sqlite: 'create table if not exists requests (id integer primary key, title text not null, status text not null, assignee text, requester text, updated_at text not null)',
+  mysql: 'create table requests (id integer primary key auto_increment, title text not null, status text not null, assignee text, requester text, updated_at text not null)',
   postgres: 'create table if not exists requests (id serial primary key, title text not null, status text not null, assignee text, requester text, updated_at text not null)',
 }
 
@@ -25,6 +28,12 @@ export async function exampleConfig(kind, name = 'conf', overrides = {}) {
     const dir = mkdtempSync(join(tmpdir(), 'table-bridge-'))
     base.database = { kind: 'sqlite', file: join(dir, 'requests.db') }
     cleanup = async () => rmSync(dir, { recursive: true, force: true })
+  } else if (kind === 'mysql') {
+    const url = new URL(process.env.FW_TEST_MYSQL_URL)
+    url.pathname = '/tb_' + randomUUID().replaceAll('-', '') + '_test'
+    if (!await ensureMysqlDatabase(url.href)) throw new Error('Expected a fresh test database')
+    base.database = { kind, url: url.href, max: 5 }
+    cleanup = () => dropMysqlDatabase(url.href)
   } else {
     const url = Object.assign(new URL(process.env.FW_TEST_DATABASE_URL), { pathname: `/tb_${name}_test` }).toString()
     await dropDatabase(url).catch(() => {})
@@ -45,6 +54,10 @@ export async function yourApp(config) {
     db.exec('pragma busy_timeout = 5000')
     db.exec(TABLE_SQL.sqlite)
     close = async () => db.close()
+  } else if (config.database.kind === 'mysql') {
+    db = await createMysqlPool(config.database.url, { max: 2 })
+    await db.query(TABLE_SQL.mysql)
+    close = async () => db.end()
   } else {
     db = await createPool(config.database.url, { max: 2 })
     await db.query(TABLE_SQL.postgres)
@@ -55,12 +68,17 @@ export async function yourApp(config) {
       const text = sql.replace(/\$\d+/g, '?')
       return /^\s*(select|insert.*returning)/is.test(text) ? db.prepare(text).all(...args) : db.prepare(text).run(...args)
     }
+    if (config.database.kind === 'mysql') return (await q(db, sql, args)).rows
     return (await db.query(sql, args)).rows
   }
   const stamp = () => new Date().toISOString()
   return {
     db,
     async insert({ title = 'A request', status = 'open', assignee = null, requester = null }) {
+      if (config.database.kind === 'mysql') {
+        const [result] = await db.execute('insert into requests (title, status, assignee, requester, updated_at) values (?, ?, ?, ?, ?)', [title, status, assignee, requester, stamp()])
+        return Number(result.insertId)
+      }
       const rows = await run('insert into requests (title, status, assignee, requester, updated_at) values ($1, $2, $3, $4, $5) returning id', [title, status, assignee, requester, stamp()])
       return Number(rows[0].id)
     },

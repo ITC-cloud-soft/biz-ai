@@ -72,7 +72,11 @@ function normalise(c, problems, baseDir) {
     if (typeof db.url !== 'string' || !/^postgres(ql)?:\/\//.test(db.url)) bad('database.url: postgres://… (put it in an environment variable: url: ${DATABASE_URL})')
     database.url = db.url
     database.max = Number.isInteger(db.max) ? db.max : 5
-  } else bad(`database.kind: sqlite or postgres (got ${JSON.stringify(db.kind)})`)
+  } else if (database.kind === 'mysql') {
+    if (typeof db.url !== 'string' || !db.url.startsWith('mysql://')) bad('database.url: expected mysql://…')
+    database.url = db.url
+    database.max = Number.isInteger(db.max) ? db.max : 5
+  } else bad(`database.kind: sqlite, postgres or mysql (got ${JSON.stringify(db.kind)})`)
 
   // ── the system ──────────────────────────────────────────────────────────────────────────────────────────────────
   const t = c.table ?? {}
