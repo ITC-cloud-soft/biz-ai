@@ -2,18 +2,22 @@
 
 **官方网站：[biz-ai.myaiportal.net](https://biz-ai.myaiportal.net/)**
 
-[![Website biz-ai.myaiportal.net](https://img.shields.io/badge/website-biz--ai.myaiportal.net-0A66C2.svg)](https://biz-ai.myaiportal.net/)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Built on DeepSeek Harness](https://img.shields.io/badge/built%20on-DeepSeek%20Harness-4D6BFE.svg)](https://github.com/deepseek-ai/deepseek-harness)
 [![Bridge v1 conformance 52/52](https://img.shields.io/badge/Bridge%20v1%20conformance-52%2F52-2ea44f.svg)](packages/protocol)
-[![Node 22.19+](https://img.shields.io/badge/node-22.19%2B-339933.svg)](package.json)
-[![npm @dsh-bridge](https://img.shields.io/npm/v/@dsh-bridge/dsh-core.svg?label=npm%20%40dsh-bridge)](https://www.npmjs.com/org/dsh-bridge)
 
 [English](README.md) · [日本語](README.ja.md) · **简体中文**
 
 **给你的业务系统写一份「给 AI 看的说明书」，DSH 的 agent 就读懂了它：能查什么、该叫谁、什么时候主动去看，以及哪些事碰都不能碰。**
 
 ⭐ **如果觉得有用，请点一下 Star** —— 这能帮其他 DSH 开发者找到它。
+
+▶ **[在浏览器里直接看 —— 无需安装](https://biz-ai.myaiportal.net/zh/demo/speaks-first-zh.html)**
+
+![采购申请卡了 3 天 → 系统只提醒它的审批人，审批人在聊天里一键批准 → 申请人问"我的申请到哪了"，AI 按申请人本人的权限回答](docs/images/speaks-first-zh.gif)
+
+**它是什么：** 一组 [DeepSeek Harness（DSH）](https://github.com/deepseek-ai/deepseek-harness) 插件。DSH 是 DeepSeek 的 agent 运行环境。
+把这些插件装进 DSH，再给你的业务系统加一座小桥（Bridge v1）和一份 manifest，DSH 的 agent 就能**在这个系统里、按每位员工自己的权限**干活。
 
 这份说明书叫 **manifest**（一个 YAML）。**上面没写的，AI 做不了**；写错了（比如事件里放了姓名、playbook 用了没声明的工具），
 校验命令在部署前就会拦下。
@@ -37,13 +41,6 @@ tools:
 
 于是，**业务系统会自己开口了**：发现问题，只告诉相关的人，去问批准人，一直跟进到底，就在每位员工自己的聊天工具里
 （飞书、企业微信、钉钉、Slack、LINE 等）。拍板的永远是人。
-
-**它是什么：** 一组 [DeepSeek Harness（DSH）](https://github.com/deepseek-ai/deepseek-harness) 插件。DSH 是 DeepSeek 的 agent 运行环境。
-把这些插件装进 DSH，再给你的业务系统加一座小桥（Bridge v1）和一份 manifest，DSH 的 agent 就能**在这个系统里、按每位员工自己的权限**干活。
-
-▶ **[在浏览器里直接看 —— 无需安装](https://biz-ai.myaiportal.net/zh/demo/speaks-first-zh.html)**
-
-![采购申请卡了 3 天 → 系统只提醒它的审批人，审批人在聊天里一键批准 → 申请人问"我的申请到哪了"，AI 按申请人本人的权限回答](docs/images/speaks-first-zh.gif)
 
 1. **它先开口。** 一份采购申请卡了 3 天，系统只通知它的审批人，消息里带【批准】【驳回】按钮。
 2. **人来拍板。** 在聊天里点一下就行。结果**记进业务系统**，申请人也会收到通知。
