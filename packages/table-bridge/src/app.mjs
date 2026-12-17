@@ -10,7 +10,7 @@
 // Everything Bridge v1 needs comes from @dsh-bridge/server-kit; this file holds the hooks that know "a table".
 import { randomUUID } from 'node:crypto'
 import {
-  createBridgeApp, createPool, createPostgresStore, createSqliteStore, DUMMY_PASSWORD_HASH, fail, hashPassword, header, listen, newToken,
+  createBridgeApp, createMysqlPool, createMysqlStore, createPool, createPostgresStore, createSqliteStore, DUMMY_PASSWORD_HASH, fail, hashPassword, header, listen, newToken,
   openSqlite, POLICY, sha256, strictKeys, UUID_RE, verifyPassword, defineAggregate, registerAggregate,
 } from '@dsh-bridge/server-kit'
 import { loadConfig, ROLES } from './config.mjs'
@@ -49,6 +49,9 @@ export async function createTableBridge(options) {
   let pool = null
   if (config.database.kind === 'sqlite') {
     store = createSqliteStore({ db: await openSqlite(config.database.file), now })
+  } else if (config.database.kind === 'mysql') {
+    pool = await createMysqlPool(config.database.url, { max: config.database.max })
+    store = createMysqlStore({ pool })
   } else {
     pool = await createPool(config.database.url, { max: config.database.max })
     store = createPostgresStore({ pool })
@@ -180,9 +183,11 @@ export async function createTableBridge(options) {
     const remote = source.kind === 'sql' ? null : await source.snapshot()
     return kit.tx(async (t) => {
       if (store.kind === 'postgres') await q(t.db, 'select pg_advisory_xact_lock($1)', [POLL_LOCK_KEY])
+      // Serialize pollers on the same transaction connection until commit.
+      if (store.kind === 'mysql') await q(t.db, "select value from table_bridge_meta where `key` = 'poll_lock' for update")
       const rows = remote ?? await source.snapshot(t.db)
       const seen = new Map((await q(t.db, 'select * from table_bridge_row')).rows.map((r) => [r.record_id, r]))
-      const baseline = !(await q(t.db, `select value from table_bridge_meta where key = 'baseline'`)).rows.length
+      const baseline = !(await q(t.db, `select value from table_bridge_meta where "key" = 'baseline'`)).rows.length
       const created = []
       const at = now().getTime()
       for (const row of rows) {
@@ -200,7 +205,7 @@ export async function createTableBridge(options) {
         }
         if (moved && row.status !== null) await onStatus(t, row, prev.status ?? null, row.status, created)
       }
-      if (baseline) await q(t.db, `insert into table_bridge_meta (key, value) values ('baseline', $1)`, [new Date(at).toISOString()])
+      if (baseline) await q(t.db, `insert into table_bridge_meta ("key", value) values ('baseline', $1)`, [new Date(at).toISOString()])
       return created
     })
   }
