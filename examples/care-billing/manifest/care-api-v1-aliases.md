@@ -64,3 +64,5 @@ care-ai-native `services/care-api/bridge/care-api-v1-aliases.json` (the source c
 | `PUT /bridge/v1/admin/connector-settings` | putAdminConnectorSettings | PUT /api/admin/connector-settings | exact |
 | `GET /bridge/v1/document-reads` | claimDocumentReads | GET /api/ai/document-reads | exact |
 | `POST /bridge/v1/document-reads/{readId}/result` | answerDocumentRead | POST /api/ai/document-reads/{readId}/result | exact |
+| `GET /bridge/v1/llm-completions` | claimLlmCompletions | GET /api/ai/llm-completions | exact |
+| `POST /bridge/v1/llm-completions/{id}/result` | answerLlmCompletion | POST /api/ai/llm-completions/{id}/result | exact |

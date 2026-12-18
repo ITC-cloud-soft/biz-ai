@@ -179,6 +179,8 @@ give each user `ref: ou_…`. The Bridge state stays in a local SQLite file.
 pnpm --filter @dsh-bridge/table-bridge test
 # MySQL uses a fresh temporary database. The test account needs create/drop privileges.
 FW_TEST_MYSQL_URL=mysql://<user>:<password>@<host>:3306/<db> pnpm --filter @dsh-bridge/table-bridge test
+# A fresh MySQL 8.4 container refuses the first plain (non-TLS) login with PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED
+# (caching_sha2_password). Log in once over TLS first, e.g. docker exec <container> mysql -uroot -p -h127.0.0.1 --ssl-mode=REQUIRED -e "select 1"
 FW_TEST_DATABASE_URL=postgres://<user>:<password>@<host>:5432/<db> pnpm --filter @dsh-bridge/table-bridge test   # + PostgreSQL
 ```
 

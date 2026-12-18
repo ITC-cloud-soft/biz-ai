@@ -10,7 +10,9 @@
 
 **给你的业务系统写一份「给 AI 看的说明书」，DSH 的 agent 就读懂了它：能查什么、该叫谁、什么时候主动去看，以及哪些事碰都不能碰。**
 
-⭐ **如果觉得有用，请点一下 Star** —— 这能帮其他 DSH 开发者找到它。
+⭐ **如果觉得有用，请点一下 Star** —— 这能帮其他 DSH 开发者找到它。想在新插件、新示例发布时收到通知：**Watch → Custom → Releases**。
+
+**最近更新：** table-bridge 支持 MySQL（社区贡献 [#13](https://github.com/ITC-cloud-soft/biz-ai/pull/13)，2026-12-18）· [全部发布](https://github.com/ITC-cloud-soft/biz-ai/releases) · 想参与：[good first issue](https://github.com/ITC-cloud-soft/biz-ai/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 
 ▶ **[在浏览器里直接看 —— 无需安装](https://biz-ai.myaiportal.net/zh/demo/speaks-first-zh.html)**
 

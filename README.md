@@ -14,7 +14,9 @@
 **Write your business system a spec the AI reads, and the DSH agent understands it: what it may read, whom to call,
 when to look on its own — and what it must never touch.**
 
-⭐ **If this is useful, please click Star** — it helps other DSH developers find it.
+⭐ **If this is useful, please click Star** — it helps other DSH developers find it. To hear about new plugins and examples: **Watch → Custom → Releases**.
+
+**Latest:** table-bridge supports MySQL (community contribution [#13](https://github.com/ITC-cloud-soft/biz-ai/pull/13), 2026-12-18) · [all releases](https://github.com/ITC-cloud-soft/biz-ai/releases) · want to help: [good first issues](https://github.com/ITC-cloud-soft/biz-ai/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 
 The spec is a **manifest** (one YAML file). **What is not in it, the AI cannot do**; mistakes (a name in an event, a playbook
 using an undeclared tool) are stopped by the validator before deployment.

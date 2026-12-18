@@ -13,7 +13,9 @@
 
 **業務システムに「AI 向けの説明書」を書くと、DSH のエージェントがそれを読んで動きます。何を読めるか、誰を呼ぶか、いつ自分から見に行くか、そして何に触れてはいけないか。**
 
-⭐ **役に立ちそうなら、Star を押してください。** ほかの DSH 開発者が見つけやすくなります。
+⭐ **役に立ちそうなら、Star を押してください。** ほかの DSH 開発者が見つけやすくなります。新しいプラグインや見本の公開を知りたいときは **Watch → Custom → Releases** を。
+
+**最近の更新：** table-bridge が MySQL に対応（コミュニティからの貢献 [#13](https://github.com/ITC-cloud-soft/biz-ai/pull/13)、2026-12-18）· [すべてのリリース](https://github.com/ITC-cloud-soft/biz-ai/releases) · 参加するなら：[good first issue](https://github.com/ITC-cloud-soft/biz-ai/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 
 この説明書が **manifest**（YAML 1 枚）です。**書いていないことは、AI にはできません**。書き間違い（イベントに名前を入れた、
 宣言していないツールを playbook で使った など）は、配備の前に検証コマンドが止めます。

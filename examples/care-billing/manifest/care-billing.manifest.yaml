@@ -87,8 +87,11 @@ web:
     - '/shift/patterns'
     - '/shift/leave'
     - '/attendance'
+    - '/attendance/timesheet'
+    - '/attendance/overtime'
     - '/employees'
     - '/payroll'
+    - '/payroll/rates'
     - '/chat'
     - '/chat/:threadId'
     - '/safety'
@@ -112,6 +115,10 @@ web:
     - '/settings/masters'
     - '/training'
     - '/billing'
+    - '/billing/classic'
+    - '/billing/residence-month'
+    - '/billing/holds'
+    - '/billing/settings'
     - '/invoices'
     - '/invoices/:id'
     - '/approvals'
@@ -158,6 +165,7 @@ web:
     - '/staff/leave'
     - '/staff/attendance'
     - '/staff/attendance/correct'
+    - '/staff/attendance/overtime'
     - '/staff/day/:date'
     - '/staff/payslips'
     - '/staff/chat'
@@ -696,7 +704,8 @@ events:
   shift.assignment_changed:
     label: シフト割当の変更
     aggregate: shift_assignment
-    payload: [shiftId, assignmentId, employeeUserId, date, action]
+    # month・added〜shifts：AI のシフトの案を反映したときに、先の日の変更を職員ごとに 1 件にまとめた知らせ（action month_updated）
+    payload: [shiftId, assignmentId, employeeUserId, date, action, month, added, cancelled, changed, removed, shifts]
     severity: info
     audience: { rule: assignment_employee }
     notify: { template: shift.assignment_changed, digestMinutes: 2 }
@@ -1040,7 +1049,7 @@ templates:
     params: { month: { type: month, optional: true } }
   shift.assignment_changed:
     intent: info
-    params: { date: { type: monthday, optional: true } }
+    params: { date: { type: monthday, optional: true }, month: { type: month, optional: true }, added: { type: integer, optional: true }, cancelled: { type: integer, optional: true }, changed: { type: integer, optional: true }, removed: { type: integer, optional: true }, shifts: { type: integer, optional: true } }
   attendance.month_closed:
     intent: action
     action: 業務 Web の「給与計算」で給与を計算し、管理者に承認を依頼してください。

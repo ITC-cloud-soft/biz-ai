@@ -687,5 +687,29 @@
         "status": "exact"
       }
     ]
+  },
+  {
+    "method": "GET",
+    "v1": "/bridge/v1/llm-completions",
+    "operationId": "claimLlmCompletions",
+    "aliases": [
+      {
+        "method": "GET",
+        "path": "/api/ai/llm-completions",
+        "status": "exact"
+      }
+    ]
+  },
+  {
+    "method": "POST",
+    "v1": "/bridge/v1/llm-completions/{id}/result",
+    "operationId": "answerLlmCompletion",
+    "aliases": [
+      {
+        "method": "POST",
+        "path": "/api/ai/llm-completions/{id}/result",
+        "status": "exact"
+      }
+    ]
   }
 ]
