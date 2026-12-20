@@ -8,7 +8,8 @@
 //  - 業務システムが機能を持たない（paths.documentReads が無い・404）アプリケーションは、しばらく聞きに行かない。
 import { appPath, registryGetter } from '@dsh-bridge/dsh-core'
 
-export const READER_DEFAULTS = Object.freeze({ intervalSeconds: 30, claimLimit: 2, maxPages: 10, maxTextChars: 20_000, retryUnsupportedMs: 10 * 60_000 })
+// maxPages：1 件のページ数の上限（Bridge v1 document-reads と同じ 40）
+export const READER_DEFAULTS = Object.freeze({ intervalSeconds: 30, claimLimit: 2, maxPages: 40, maxTextChars: 20_000, retryUnsupportedMs: 10 * 60_000 })
 const MEDIA_TYPES = new Set(['image/jpeg', 'image/png'])
 const B64_RE = /^[A-Za-z0-9+/]*={0,2}$/
 const ERROR_CODES = new Set(['images_not_supported', 'model_failed', 'too_large'])

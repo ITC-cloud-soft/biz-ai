@@ -1214,10 +1214,10 @@ DSH の設定にも決めさせない（ARCHITECTURE.md §7）。
 
 #### 業務の文書の取込（スキャンの PDF・画像を AI が読む、docs/DOCUMENT_READS.md）
 
-- 画像・文字の層の無い PDF を取り込む画面があるなら、server-kit の `hooks.documentReads = { claim({ limit }, ctx), answer(readId, body, ctx) }` を実装して `GET /bridge/v1/document-reads` / `POST /bridge/v1/document-reads/{readId}/result`（任意の機能、サービストークン）を動かし、ページの画像（JPEG / PNG、10 ページまで。PDF は `createPdfTextExtractor` の `ocrPages`）を出す。DSH の bridge-reader が画像を読めるモデルに 1 ページ 1 回ずつ書き写させて文字を返す（会話は作らない）。
+- 画像・文字の層の無い PDF を取り込む画面があるなら、server-kit の `hooks.documentReads = { claim({ limit }, ctx), answer(readId, body, ctx) }` を実装して `GET /bridge/v1/document-reads` / `POST /bridge/v1/document-reads/{readId}/result`（任意の機能、サービストークン）を動かし、ページの画像（JPEG / PNG、40 ページまで。PDF は `createPdfTextExtractor` の `ocrPages`）を出す。DSH の bridge-reader が画像を読めるモデルに 1 ページ 1 回ずつ書き写させて文字を返す（会話は作らない）。
 - MUST：返った文字から作った項目は**すべて人の確認が要る**状態にする（AI が読んだ値を自動で確定しない）。業務の判断（どの利用者・どの値を取り込むか）は業務システムと人。
 - MUST：ページの画像はモデルの提供元に送られる。止める設定を持ち、画面で案内する。ログ・監査は件数・ID・エラーのコードだけ（画像・読んだ文字は残さない）。
-- `hint`（様式の名前）に人名を入れない。claim は 10 分で再び出してよい（古い claim の答えは 409 `read_not_claimed`）。
+- `hint`（様式の名前）に人名を入れない。claim は 1 ページ 1 分を目安にした時間（40 ページなら 40 分）の後、再び出してよい（古い claim の答えは 409 `read_not_claimed`）。
 
 ### d.13 外部連携（接続先・操作・規則）
 

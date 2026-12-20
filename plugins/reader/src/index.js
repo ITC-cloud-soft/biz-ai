@@ -15,6 +15,10 @@ import { ReadError, READER_DEFAULTS, createReaderService } from './service.js'
  */
 
 export const name = 'bridge-reader'
+/** 1 ページの書き写しの上限（トークン）。推論するモデル（DeepSeek など）は推論もこの中に入るので、字の多いページでも足りるように。 */
+export const READ_MAX_TOKENS = 16000
+/** 空で終わったページを読み直すときの上限。 */
+export const READ_RETRY_MAX_TOKENS = 65536
 // llm：書き写し（stream・resolveModelInfo）。attachments：ページの画像をモデルの要求に入れる。connection / typertGateway：既定のモデル
 // （session.modelCatalog）を聞く。宣言しないと実 DSH では ctx.<service> を読めない（"cannot get property ... without inject"）。
 export const inject = ['llm', 'attachments', 'connection', 'typertGateway']
@@ -34,7 +38,7 @@ export const Config = z
       intervalSeconds: z.natural().default(READER_DEFAULTS.intervalSeconds).description('業務システムに読む文書を聞きに行く間隔（秒）'),
       provider: z.string().description('使うモデルのプロバイダー（未設定なら DSH の既定のモデル）'),
       model: z.string().description('使うモデル（未設定なら DSH の既定のモデル。画像を読めるモデルであること）'),
-      maxTokens: z.natural().default(4000).description('1 ページの書き写しの上限（トークン）'),
+      maxTokens: z.natural().default(READ_MAX_TOKENS).description('1 ページの書き写しの上限（トークン。推論するモデルは推論もこの中に入る）'),
       dshHome: z.string().description('DSH のホーム（読んだ画像の後片付け）。未設定なら環境変数 DSH_HOME、無ければ ~/.dsh'),
       apiUrl: z.string().description('業務 API の URL（bridge-apps のレジストリが無いときだけ使う。Bridge v1 の経路）'),
       serviceToken: z.string().role('secret').description('業務 API のサービストークン（レジストリが無いとき）'),
@@ -60,7 +64,7 @@ async function defaultModel(ctx) {
  * The model adapter: one read's pages -> [{ page, text }]. Exported for tests (llm / attachments / cleanup are injected).
  * @param {object} o { llm, attachments, model: () => Promise<{ provider, model } | null>, cleanup?, maxTokens?, logger? }
  */
-export function createModelReader({ llm, attachments, model, cleanup = null, maxTokens = 4000, logger = console }) {
+export function createModelReader({ llm, attachments, model, cleanup = null, maxTokens = READ_MAX_TOKENS, logger = console }) {
   return async function read({ pages, hint, language }) {
     if (typeof llm?.stream !== 'function' || typeof attachments?.saveImage !== 'function') throw new ReadError('model_failed', 'DSH llm / attachments are not available')
     const route = await model()
@@ -83,19 +87,30 @@ export function createModelReader({ llm, attachments, model, cleanup = null, max
         }
         await cleanup?.orphan(ref.attachmentId)
         const prompt = `${hint ? `文書：${hint}。` : ''}ページ ${p.page} を書き写してください（言語：${language || 'ja'}）。`
-        let text = ''
-        try {
-          for await (const chunk of llm.stream({
-            provider: route.provider, model: route.model, system: READ_SYSTEM, temperature: 0, maxTokens,
-            messages: [{ role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image', attachment: ref }] }],
-          })) {
-            if (chunk?.type === 'text-delta' && typeof chunk.text === 'string') text += chunk.text
+        // temperature は渡さない：DSH の DeepSeek は推論（thinking）が既定で有効で、そのとき 1 以外を受け付けない（plugins/completions と同じ）。
+        // 推論するモデルは、推論も maxTokens の中に入る：字の多いページは推論で上限を使い切り、書き写しが空で終わる（実例：
+        // 業者の請求書 15 ページのうち 9 ページが空）。空なら上限を広げて 1 回だけ読み直す
+        const once = async (limit) => {
+          let text = ''
+          try {
+            for await (const chunk of llm.stream({
+              provider: route.provider, model: route.model, system: READ_SYSTEM, maxTokens: limit,
+              messages: [{ role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image', attachment: ref }] }],
+            })) {
+              if (chunk?.type === 'text-delta' && typeof chunk.text === 'string') text += chunk.text
+            }
+          } catch (error) {
+            const noImages = /image/i.test(error?.message ?? '') && /support|modal/i.test(error?.message ?? '')
+            throw new ReadError(noImages ? 'images_not_supported' : 'model_failed', 'the model call failed')
           }
-        } catch (error) {
-          const noImages = /image/i.test(error?.message ?? '') && /support|modal/i.test(error?.message ?? '')
-          throw new ReadError(noImages ? 'images_not_supported' : 'model_failed', 'the model call failed')
+          return text.trim()
         }
-        out.push({ page: p.page, text: text.trim() })
+        let text = await once(maxTokens)
+        if (!text) {
+          logger.debug?.('bridge-reader: page %d came back empty; reading it again with a larger limit', p.page)
+          text = await once(Math.min(READ_RETRY_MAX_TOKENS, Math.max(maxTokens * 2, READ_RETRY_MAX_TOKENS / 2)))
+        }
+        out.push({ page: p.page, text })
       }
     } finally {
       cleanup?.run?.()
@@ -120,7 +135,7 @@ export function apply(ctx, config = {}) {
     attachments: { saveImage: (i) => svc('attachments').saveImage(i) },
     model: async () => configured() ?? (await defaultModel(ctx).catch(() => null)),
     cleanup,
-    maxTokens: Number(cfg(config, 'maxTokens', 4000)) || 4000,
+    maxTokens: Number(cfg(config, 'maxTokens', READ_MAX_TOKENS)) || READ_MAX_TOKENS,
     logger,
   })
   const service = createReaderService({ registry, read, enabled: () => cfg(config, 'enabled', true) !== false, logger })

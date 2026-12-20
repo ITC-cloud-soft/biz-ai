@@ -298,3 +298,32 @@ test('ocr in prepareAttachments: one page budget for all documents, settings.ocr
   assert.equal(off.error, 'no_text')
   assert.equal(ATTACHMENT_LIMITS.maxOcrPages, 10)
 })
+
+test('pdf worker: pdf.js gets wasmUrl (CCITT / JBIG2 / JPEG 2000 decoders) when pdfjs-dist ships the wasm folder', async () => {
+  // A fake pdfjs-dist: getDocument reports the options it was given as the text of its only page.
+  const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const { join: pjoin } = await import('node:path')
+  const { pathToFileURL: toUrl } = await import('node:url')
+  const dir = mkdtempSync(pjoin(tmpdir(), 'fake-pdfjs-'))
+  try {
+    const root = pjoin(dir, 'node_modules', 'pdfjs-dist')
+    mkdirSync(pjoin(root, 'legacy', 'build'), { recursive: true })
+    writeFileSync(pjoin(root, 'package.json'), JSON.stringify({ name: 'pdfjs-dist', version: '0.0.0-test' }))
+    writeFileSync(pjoin(root, 'legacy', 'build', 'pdf.mjs'), [
+      'export function getDocument(opts) {',
+      '  const seen = JSON.stringify({ wasm: typeof opts.wasmUrl === "string" && /wasm[\\\\/]$/.test(opts.wasmUrl), cmap: typeof opts.cMapUrl === "string" })',
+      '  return { promise: Promise.resolve({ numPages: 1, getPage: async () => ({ getTextContent: async () => ({ items: [{ str: seen }] }), cleanup() {} }), destroy: async () => {} }) }',
+      '}',
+    ].join('\n'))
+    writeFileSync(pjoin(dir, 'package.json'), '{}')
+    const extractor = createPdfTextExtractor({ resolveFrom: toUrl(pjoin(dir, 'package.json')).href })
+    const without = await extractor(PDF, { maxPages: 1 })
+    assert.deepEqual(JSON.parse(without.pages[0]), { wasm: false, cmap: true }, 'no wasm folder -> no wasmUrl')
+    mkdirSync(pjoin(root, 'wasm'))
+    const withWasm = await extractor(PDF, { maxPages: 1 })
+    assert.deepEqual(JSON.parse(withWasm.pages[0]), { wasm: true, cmap: true })
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})

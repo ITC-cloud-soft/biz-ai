@@ -115,7 +115,6 @@ web:
     - '/settings/masters'
     - '/training'
     - '/billing'
-    - '/billing/classic'
     - '/billing/residence-month'
     - '/billing/holds'
     - '/billing/settings'

@@ -1198,10 +1198,10 @@ DSH 的设置决定（ARCHITECTURE.md §7）。
 
 #### 业务文档的导入（由 AI 读取扫描 PDF 和图片，docs/DOCUMENT_READS.md）
 
-- 如果有导入图片或无文字层 PDF 的画面，实现 server-kit 的 `hooks.documentReads = { claim({ limit }, ctx), answer(readId, body, ctx) }`，启用 `GET /bridge/v1/document-reads` / `POST /bridge/v1/document-reads/{readId}/result`（可选功能，服务令牌），提供页面图片（JPEG / PNG，最多 10 页。PDF 用 `createPdfTextExtractor` 的 `ocrPages`）。DSH 的 bridge-reader 让能读取图片的模型每页转写 1 次并返回文字（不创建会话）。
+- 如果有导入图片或无文字层 PDF 的画面，实现 server-kit 的 `hooks.documentReads = { claim({ limit }, ctx), answer(readId, body, ctx) }`，启用 `GET /bridge/v1/document-reads` / `POST /bridge/v1/document-reads/{readId}/result`（可选功能，服务令牌），提供页面图片（JPEG / PNG，最多 40 页。PDF 用 `createPdfTextExtractor` 的 `ocrPages`）。DSH 的 bridge-reader 让能读取图片的模型每页转写 1 次并返回文字（不创建会话）。
 - MUST：由返回的文字生成的项目，**全部设为需要人工确认**的状态（不自动确定 AI 读取的值）。业务判断（导入哪位服务使用者、哪些值）由业务系统和人进行。
 - MUST：页面图片会发送给模型的提供方。要有停止该功能的设置，并在画面上说明。日志和审计只留下件数、ID 和错误码（不留图片和读取的文字）。
-- `hint`（表单格式的名称）中不放人名。claim 可在 10 分钟后重新发放（对旧 claim 的回答返回 409 `read_not_claimed`）。
+- `hint`（表单格式的名称）中不放人名。claim 可在约每页 1 分钟的时间后（40 页为 40 分钟）重新发放（对旧 claim 的回答返回 409 `read_not_claimed`）。
 
 ### d.13 外部连接（连接对象、操作、规则）
 

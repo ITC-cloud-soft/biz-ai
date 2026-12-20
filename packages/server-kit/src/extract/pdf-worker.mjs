@@ -7,6 +7,7 @@
 // (serialization 'advanced').
 // Out: one message { ok, numPages, pages: [string], images: [{ page, mediaType, data: Uint8Array }], renderUnavailable }
 // or { error: 'pdf_encrypted' | 'pdf_unreadable' }.
+import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 
 const JPEG_QUALITIES = [82, 70, 55]
@@ -57,6 +58,10 @@ async function run({ moduleUrl, root, bytes, maxPages, maxChars, ocrPages = 0, o
   const task = pdfjs.getDocument({
     data: new Uint8Array(bytes), isEvalSupported: false, disableFontFace: true, useSystemFonts: false, verbosity: 0, stopAtErrors: false,
     ...(root ? { cMapUrl: `${join(root, 'cmaps')}/`, cMapPacked: true, standardFontDataUrl: `${join(root, 'standard_fonts')}/` } : {}),
+    // pdfjs-dist 5 decodes CCITT / JBIG2 (the bitonal text layer of most multifunction-printer scans) and JPEG 2000 with WASM
+    // modules it loads from wasmUrl. Without it those images are silently skipped: a scan renders as its colour background only
+    // (form lines, logos) and the model sees a page without its text.
+    ...(root && existsSync(join(root, 'wasm')) ? { wasmUrl: `${join(root, 'wasm')}/` } : {}),
   })
   let doc
   try {

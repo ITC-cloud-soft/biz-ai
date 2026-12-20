@@ -1215,10 +1215,10 @@ the table] written with the "product value"**, so a profile made from the templa
 
 #### Business document intake (the AI reads scanned PDFs and images, docs/DOCUMENT_READS.md)
 
-- If you have a screen that imports images or PDFs without a text layer, implement server-kit's `hooks.documentReads = { claim({ limit }, ctx), answer(readId, body, ctx) }` to enable `GET /bridge/v1/document-reads` / `POST /bridge/v1/document-reads/{readId}/result` (an optional feature, service token), and provide the page images (JPEG / PNG, up to 10 pages; for PDFs, the `ocrPages` of `createPdfTextExtractor`). DSH's bridge-reader has a model that can read images transcribe each page once and returns the text (no conversation is created).
+- If you have a screen that imports images or PDFs without a text layer, implement server-kit's `hooks.documentReads = { claim({ limit }, ctx), answer(readId, body, ctx) }` to enable `GET /bridge/v1/document-reads` / `POST /bridge/v1/document-reads/{readId}/result` (an optional feature, service token), and provide the page images (JPEG / PNG, up to 40 pages; for PDFs, the `ocrPages` of `createPdfTextExtractor`). DSH's bridge-reader has a model that can read images transcribe each page once and returns the text (no conversation is created).
 - MUST: Every field built from the returned text is put in a state that **needs human confirmation** (values the AI read are never finalised automatically). Business decisions (which service user, which values to import) belong to the business system and people.
 - MUST: Page images are sent to the model provider. Provide a setting to stop this and explain it on the screen. Logs and audit keep only counts, IDs and error codes (no images or read text).
-- Do not put person names in `hint` (the form name). A claim may be handed out again after 10 minutes (an answer to an old claim gets 409 `read_not_claimed`).
+- Do not put person names in `hint` (the form name). A claim may be handed out again after about one minute per page (40 minutes for 40 pages; an answer to an old claim gets 409 `read_not_claimed`).
 
 ### d.13 External connectors (connections, operations, rules)
 

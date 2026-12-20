@@ -7,9 +7,9 @@
 
 ## 0. 結論（先に）
 
-1. 業務システムが自分で読めなかった文書（**画像**、**文字の層の無い PDF**）は、ページの画像（JPEG / PNG、1 件 10 ページまで）として
+1. 業務システムが自分で読めなかった文書（**画像**、**文字の層の無い PDF**）は、ページの画像（JPEG / PNG、1 件 40 ページまで）として
    `GET /bridge/v1/document-reads` に並べる（Bridge v1 の任意の機能、サービストークン）。返したものは「受け取られた（claim）」状態になり、
-   10 分たつと業務システムはまた出してよい。
+   業務システムは、1 ページ 1 分を目安にした時間（40 ページなら 40 分）がたってから、また出してよい。
 2. DSH の **bridge-reader** が数件ずつ受け取り、**画像を読めるモデルに 1 ページ 1 回ずつ書き写させ**、
    `POST /bridge/v1/document-reads/{readId}/result` に `{ pages: [{ page, text }] }`（読めないときは `{ error }`）で返す。
 3. **会話は作らない**（`ctx.llm.stream` の 1 回の要求）。DSH の会話のログにページも文字も残らない。ページの画像はモデルへの要求のために
@@ -38,7 +38,7 @@ POST /bridge/v1/document-reads/{readId}/result { pages: [{ page, text }] } | { e
 
 | 操作 | 内容 |
 |---|---|
-| `GET /document-reads?limit=1..5`（既定 2） | `{ ok, reads: [{ id, purpose?, language?, hint?, pages: [{ page, mediaType: image/jpeg|image/png, data }] }] }`。返したものを claim する（10 分で再び出せる）。`hint` は様式の名前（人名は入れない） |
+| `GET /document-reads?limit=1..5`（既定 2） | `{ ok, reads: [{ id, purpose?, language?, hint?, pages: [{ page, mediaType: image/jpeg|image/png, data }] }] }`。返したものを claim する（1 ページ 1 分を目安にした時間の後、再び出せる）。`hint` は様式の名前（人名は入れない） |
 | `POST /document-reads/{readId}/result` | `{ pages: [{ page, text（20,000 字まで） }] }` か `{ error }`。claim 中のものだけ（違えば 409 `read_not_claimed`、無ければ 404 `read_not_found`） |
 
 dsh-core の経路：`documentReads` / `documentReadResult`（v1 と、ケアビリングの互換 `/api/ai/document-reads*`）。

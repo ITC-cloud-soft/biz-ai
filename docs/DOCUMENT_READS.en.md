@@ -7,9 +7,9 @@
 
 ## 0. Conclusion (first)
 
-1. Documents that the business system could not read itself (**images** or **PDFs without a text layer**) are listed as page images (JPEG / PNG, up to 10 pages per document) at
+1. Documents that the business system could not read itself (**images** or **PDFs without a text layer**) are listed as page images (JPEG / PNG, up to 40 pages per document) at
    `GET /bridge/v1/document-reads` (an optional Bridge v1 feature, using a service token). Returned items are marked as received (claimed),
-   and after 10 minutes the business system may offer them again.
+   and the business system may offer them again after about one minute per page (40 minutes for 40 pages).
 2. DSH's **bridge-reader** receives a few items at a time, has an **image-capable model transcribe each page in one request per page**, and returns the result to
    `POST /bridge/v1/document-reads/{readId}/result` as `{ pages: [{ page, text }] }` (or `{ error }` if unreadable).
 3. **No conversation is created** (a single `ctx.llm.stream` request). Neither the pages nor their text remain in DSH's conversation logs. Page images are temporarily stored in
@@ -38,7 +38,7 @@ Business system: Map text to its own fields (import field mapping) → mark all 
 
 | Operation | Description |
 |---|---|
-| `GET /document-reads?limit=1..5` (default 2) | `{ ok, reads: [{ id, purpose?, language?, hint?, pages: [{ page, mediaType: image/jpeg\|image/png, data }] }] }`. Claims returned items (they may be offered again after 10 minutes). `hint` is the form name (do not include personal names). |
+| `GET /document-reads?limit=1..5` (default 2) | `{ ok, reads: [{ id, purpose?, language?, hint?, pages: [{ page, mediaType: image/jpeg\|image/png, data }] }] }`. Claims returned items (they may be offered again after about one minute per page). `hint` is the form name (do not include personal names). |
 | `POST /document-reads/{readId}/result` | `{ pages: [{ page, text }] }` (up to 20,000 characters of text) or `{ error }`. Only currently claimed items are accepted (otherwise 409 `read_not_claimed`; if missing, 404 `read_not_found`). |
 
 dsh-core routes: `documentReads` / `documentReadResult` (v1 and CareBilling's compatibility route `/api/ai/document-reads*`).

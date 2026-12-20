@@ -9,7 +9,8 @@
 import { fail, strictKeys } from '../http.mjs'
 import { POLICY } from '../gate.mjs'
 
-export const DOCUMENT_READ_LIMITS = Object.freeze({ maxClaim: 5, maxPages: 10, maxTextChars: 20_000 })
+// maxPages：1 件の読み取りのページ数（業者の請求書は 1 ページ目＋利用者ごとの内訳書で 10 ページを超えるため 40）
+export const DOCUMENT_READ_LIMITS = Object.freeze({ maxClaim: 5, maxPages: 40, maxTextChars: 20_000 })
 export const DOCUMENT_READ_ERRORS = Object.freeze(['images_not_supported', 'model_failed', 'too_large'])
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const MEDIA_TYPES = new Set(['image/jpeg', 'image/png'])

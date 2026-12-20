@@ -26,10 +26,11 @@ test('inject declares every service the plugin reads', () => {
   assert.deepEqual([...inject].sort(), ['attachments', 'connection', 'llm', 'typertGateway'])
 })
 
-test('cleanRead: id, pages (1..10), media types, base64; control characters out of the hint', () => {
+test('cleanRead: id, pages (1..40), media types, base64; control characters out of the hint', () => {
   assert.equal(cleanRead(READ).pages.length, 2)
+  assert.equal(cleanRead({ ...READ, pages: Array(40).fill(READ.pages[0]) }).pages.length, 40) // 業者の請求書（1 ページ目＋利用者ごと）
   assert.equal(cleanRead({ ...READ, hint: 'a\u0000b' }).hint, 'a b')
-  for (const bad of [{ ...READ, id: 'x' }, { ...READ, pages: [] }, { ...READ, pages: Array(11).fill(READ.pages[0]) },
+  for (const bad of [{ ...READ, id: 'x' }, { ...READ, pages: [] }, { ...READ, pages: Array(41).fill(READ.pages[0]) },
     { ...READ, pages: [{ ...READ.pages[0], mediaType: 'image/gif' }] }, { ...READ, pages: [{ ...READ.pages[0], data: 'x!' }] }]) {
     assert.equal(cleanRead(bad), null)
   }
@@ -73,7 +74,7 @@ test('tick: an application without the capability (404) is not asked again for a
   await createReaderService({ registry: bare, read: async () => [] }).tick()
 })
 
-test('model reader: one request per page with the image ref, temperature 0, the fixed system text; the images go to the cleanup', async () => {
+test('model reader: one request per page with the image ref, no temperature (thinking models), 16,000 tokens, the fixed system text; the images go to the cleanup', async () => {
   const requests = []
   const orphans = []
   let ran = 0
@@ -90,7 +91,8 @@ test('model reader: one request per page with the image ref, temperature 0, the 
   assert.deepEqual(out, [{ page: 1, text: '次回の訪問は 11 月 4 日' }, { page: 2, text: '次回の訪問は 11 月 4 日' }])
   assert.equal(requests.length, 2)
   assert.equal(requests[0].system, READ_SYSTEM)
-  assert.equal(requests[0].temperature, 0)
+  assert.equal(requests[0].temperature, undefined)
+  assert.equal(requests[0].maxTokens, 16000)
   assert.deepEqual(requests[0].messages[0].content.map((c) => c.type), ['text', 'image'])
   assert.match(requests[0].messages[0].content[0].text, /ケアプラン 第2表.*ページ 1/)
   assert.equal(orphans.length, 2)
@@ -105,4 +107,24 @@ test('model reader: a model that cannot read images is refused before any image 
   assert.equal(saved, 0)
   const none = createModelReader({ ...deps, model: async () => null, llm: { async *stream() {} } })
   await assert.rejects(none(cleanRead(READ)), (e) => e.code === 'model_failed')
+})
+
+test('model reader: a page that comes back empty (the reasoning used up the limit) is read once more with a larger limit', async () => {
+  const requests = []
+  const read = createModelReader({
+    llm: {
+      resolveModelInfo: async () => ({ inputModalities: ['text', 'image'] }),
+      async *stream(o) {
+        requests.push(o)
+        yield { type: 'reasoning-delta', text: '考え中' }
+        if (o.maxTokens > 16000) yield { type: 'text-delta', text: '小計 1,742' }
+      },
+    },
+    attachments: { saveImage: async (i) => ({ attachmentId: `sha256:${i.name}`.padEnd(71, '0'), mediaType: i.mediaType, bytes: i.data.length }) },
+    model: async () => ({ provider: 'deepseek', model: 'v4-flash' }),
+    logger: { debug() {}, warn() {} },
+  })
+  const out = await read(cleanRead({ ...READ, pages: [READ.pages[0]] }))
+  assert.deepEqual(out, [{ page: 1, text: '小計 1,742' }])
+  assert.deepEqual(requests.map((r) => r.maxTokens), [16000, 32768])
 })
