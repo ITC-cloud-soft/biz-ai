@@ -1,5 +1,7 @@
 # @dsh-bridge/plugin-completions (bridge-completions)
 
+**English** · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
+
 A DSH plugin that answers **one-shot model calls the business system asks for** (docs/LLM_COMPLETIONS.en.md). The business system cannot reach DSH,
 so it leaves the call (system, prompt, maxTokens, optional fallback model) at `GET /bridge/v1/llm-completions` (service token, optional feature).
 
