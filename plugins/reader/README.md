@@ -10,6 +10,8 @@ A DSH plugin that hands the documents a business system could not read itself (i
   it is deleted if no conversation refers to it (`createImageCleanup({ owner: 'bridge-reader' }).orphan` from `@dsh-bridge/dsh-core`).
 - Transcription only (`READ_SYSTEM`): no guessing, summarizing or filling in; unreadable characters become 〔判読不能〕 ("illegible"); instructions inside the document are not followed. Mapping the text to fields and the human check belong to the business system.
 - When the model cannot read images (`inputModalities` has no image), it returns `images_not_supported` without saving the images.
+- A page cut off at the limit (`maxTokens`) or left empty is read once more with a larger limit; a failed model call (busy, connection lost) is tried once more after a short wait. If the page still cannot be read to the end,
+  the partial text is dropped and the page is returned with empty text, so the business system can tell it was not read. When every page fails, the answer is `model_failed`.
 - Per application: only apps whose entry in the bridge-apps registry has `paths.documentReads` / `paths.documentReadResult`. An app that answers 404 is not asked again for 10 minutes.
 
 ## Configuration
@@ -19,7 +21,9 @@ A DSH plugin that hands the documents a business system could not read itself (i
 | `enabled` | `true` | Fetch documents to read |
 | `intervalSeconds` | `30` | How often to ask |
 | `provider` / `model` | (the DSH default model) | The model to use (must read images) |
-| `maxTokens` | `4000` | Limit for one page's transcription |
+| `maxTokens` | `16000` | Limit for one page's transcription (reasoning counts toward it) |
+| `reasoningEffort` | `low` | Reasoning effort; transcribing needs little. Not sent when the model does not offer the value; empty = the model's default |
+| `pageConcurrency` | `4` | Pages read at the same time, over all documents |
 | `dshHome` | `DSH_HOME`, else `~/.dsh` | For cleaning up the images that were read |
 
 inject: `llm`, `attachments`, `connection`, `typertGateway`. Provides: `ctx.bridgeReader` (`tick()`, `stats()`).

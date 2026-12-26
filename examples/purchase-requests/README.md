@@ -2,7 +2,7 @@
 
 ![A purchase request that waited 3 days reaches only its approver in chat; one tap approves it; the requester asks where it is and gets an answer with their own rights, another staff member is refused](../../docs/images/speaks-first-en.gif)
 
-(日本語: [`speaks-first-ja.gif`](../../docs/images/speaks-first-ja.gif) · 中文: [`speaks-first-zh.gif`](../../docs/images/speaks-first-zh.gif) · MP4: `docs/images/speaks-first-<lang>.mp4`)
+(日本語: [`speaks-first-ja.gif`](../../docs/images/speaks-first-ja.gif) · 中文: [`speaks-first-zh.gif`](../../docs/images/speaks-first-zh.gif) · 한국어: [`speaks-first-ko.gif`](../../docs/images/speaks-first-ko.gif) · MP4: `docs/images/speaks-first-<lang>.mp4`)
 
 Nobody has to open a dashboard to find what is stuck. When a purchase request has waited 3 days, **the business system
 itself** tells the approver it names — and only that approver — in their own chat, with **[Approve] [Reject]**. One tap is
@@ -23,7 +23,7 @@ conformance suite: **52 / 52 checks, 0 skipped, 0 known gaps**.
 | AI read tools | `purchase_list_requests`, `purchase_get_request` (one request by number: another employee's is *not found* for staff), `purchase_list_unanswered` (approvers) |
 | AI proposals | `purchase_quantity` (any role; staff for their own requests), `purchase_cancel` (approvers only) — a person accepts or rejects |
 | agent notes | `agent_note` proposals: a note an outside agent leaves on a request (DeepSeek's dsh-superagent through [plugins/superagent-source](../../plugins/superagent-source/README.md)); an approver marks it read or dismisses it, it changes nothing; one per `messageId` (a repeat is 409) |
-| languages | one instance, one language: `locale` `en` / `ja` / `zh` (`src/messages.mjs`) — the served manifest (`system.locale` en-US / ja-JP / zh-CN), the card wording and the replies. The chat frame around them (labels such as `[For your approval]` / 【承認のお願い】 / 【请审批】, the greeting, the reply-code hint, the signature) is the framework's, in the language of the served manifest: no template module, no translation |
+| languages | one instance, one language: `locale` `en` / `ja` / `zh` / `ko` (`src/messages.mjs`) — the served manifest (`system.locale` en-US / ja-JP / zh-CN / ko-KR), the card wording and the replies. The chat frame around them (labels such as `[For your approval]` / 【承認のお願い】 / 【请审批】 / `[승인 요청]`, the greeting, the reply-code hint, the signature) is the framework's, in the language of the served manifest: no template module, no translation |
 | storage | memory: nothing to install, **nothing survives a restart** |
 | data | fictional only |
 
@@ -31,8 +31,8 @@ conformance suite: **52 / 52 checks, 0 skipped, 0 known gaps**.
 
 ```sh
 pnpm install                                                  # at the framework root
-pnpm --filter @dsh-bridge/example-purchase-requests start     # http://127.0.0.1:19760 (PURCHASE_LOCALE=ja|zh for the other languages)
-pnpm --filter @dsh-bridge/example-purchase-requests test      # the business rules, the three languages, the conformance suite (52 / 52)
+pnpm --filter @dsh-bridge/example-purchase-requests start     # http://127.0.0.1:19760 (PURCHASE_LOCALE=ja|zh|ko for the other languages)
+pnpm --filter @dsh-bridge/example-purchase-requests test      # the business rules, the four languages, the conformance suite (52 / 52)
 ```
 
 It starts with five fictional employees (`admin`, `approver1`, `approver2`, `staff1` → approver1, `staff2` → approver2; password
@@ -59,7 +59,7 @@ and every step is checked (PASS / FAIL):
    another staff member asks about the same request → `purchase_get_request` answers 404 for them → the AI says it cannot see it.
 
 ```sh
-node examples/purchase-requests/demo/run.mjs --lang all --reuse-home --update-view   # 3 runs (en, ja, zh), about a minute each
+node examples/purchase-requests/demo/run.mjs --lang all --reuse-home --update-view   # 4 runs (en, ja, zh, ko), about a minute each
 node examples/purchase-requests/demo/build-view.mjs                   # demo-view/<lang>.html from demo-view/transcript.<lang>.json
 PLAYWRIGHT_CORE=<an installed playwright-core> FFMPEG=<ffmpeg> node examples/purchase-requests/demo/record.mjs   # docs/images/speaks-first-*.gif / .mp4
 ```

@@ -2,7 +2,7 @@
 // Records the chat view (demo-view/<lang>.html) as an animated GIF and an MP4: docs/images/speaks-first-<lang>.gif / .mp4.
 // Frame by frame (the page renders any moment with window.__seek(ms)), so the result does not depend on the machine's speed.
 //
-//   node examples/purchase-requests/demo/record.mjs [--lang en|ja|zh|all] [--fps 15] [--shots <ms,ms,...>]
+//   node examples/purchase-requests/demo/record.mjs [--lang en|ja|zh|ko|all] [--fps 15] [--shots <ms,ms,...>]
 //
 // Needs, already installed (nothing is downloaded): playwright-core with its Chromium (PLAYWRIGHT_CORE = the package
 // directory, or `playwright-core` resolvable from here) and ffmpeg (FFMPEG = the executable, or `ffmpeg` on PATH).
@@ -19,7 +19,7 @@ const FRAMEWORK = resolve(EXAMPLE, '..', '..')
 const OUT = join(FRAMEWORK, 'docs', 'images')
 const argv = process.argv.slice(2)
 const opt = (name, fallback) => (argv.includes(name) ? argv[argv.indexOf(name) + 1] : fallback)
-const LANGS = opt('--lang', 'all') === 'all' ? ['en', 'ja', 'zh'] : [opt('--lang')]
+const LANGS = opt('--lang', 'all') === 'all' ? ['en', 'ja', 'zh', 'ko'] : [opt('--lang')]
 const FPS = Number(opt('--fps', 15))
 const SHOTS = opt('--shots', null)
 const FFMPEG = process.env.FFMPEG || 'ffmpeg'

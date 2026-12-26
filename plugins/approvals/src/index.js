@@ -39,7 +39,7 @@ export { MESSAGES, REPLY_WORDS, messagesFor, replyWordsFor } from './messages.js
  *   業務システムはカードに任意の文面 `wording`（cardWording：lead / ask / buttons / replies / statusBody）を付けられる。
  *   付いていればその承認だけ、あいさつの後の一文・お願いしたいこと・各ボタンの説明・ボタン／返信の結果の返事・更新したカードの
  *   本文をその文にする（例：ケアビリングの給与発行「この内容で給与明細を発行し、職員のみなさんにお知らせします」）。無ければ既定の文。
- *   言語（ja / en / zh）と時間帯（あいさつ・期限）はアプリケーションの manifest の system.locale / system.timezone（manifest が無ければ
+ *   言語（ja / en / zh / ko）と時間帯（あいさつ・期限）はアプリケーションの manifest の system.locale / system.timezone（manifest が無ければ
  *   日本語・日本時間）。文言はすべて messages.js。文字返信の語は設定 replyWords、無ければその言語の既定（承認/差戻・Approve/Reject・
  *   批准/驳回。返信は 3 つの言語のどの語でも受け付ける）。
  */
@@ -200,7 +200,7 @@ export const Config = z
   : undefined
 
 /**
- * 業務システムのエラー → 利用者向けの文（locale：ja / en / zh。既定 ja）。
+ * 業務システムのエラー → 利用者向けの文（locale：ja / en / zh / ko。既定 ja）。
  * @param overrides  エラーコード → 文（設定 messages。MSG.code の文字列の項目を置き換える。invalid_reply_code は残り回数を後ろに付ける）
  */
 export function decisionErrorMessage(error, overrides = {}, locale) {

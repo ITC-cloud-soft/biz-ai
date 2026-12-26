@@ -22,14 +22,14 @@ import { normalizeText } from './runtime.js'
 import { SECRETARY_LABEL_RE } from './secretary.js'
 import { localeOf, messagesOf } from './messages.js'
 
-// ja / en / zh の語（どの言語のアプリケーションでも全部効く）
-export const SWITCH_LIST_WORDS = Object.freeze(['一覧', 'いちらん', 'アプリ', 'apps', 'list', '列表', '应用'])
-export const SWITCH_CURRENT_WORDS = Object.freeze(['いま', '今', '現在', 'now', 'current', '当前', '现在'])
-export const SWITCH_HELP_WORDS = Object.freeze(['ヘルプ', '使い方', 'つかいかた', 'help', '?', '帮助', '用法'])
+// ja / en / zh / ko の語（どの言語のアプリケーションでも全部効く）
+export const SWITCH_LIST_WORDS = Object.freeze(['一覧', 'いちらん', 'アプリ', 'apps', 'list', '列表', '应用', '목록', '앱'])
+export const SWITCH_CURRENT_WORDS = Object.freeze(['いま', '今', '現在', 'now', 'current', '当前', '现在', '현재', '지금'])
+export const SWITCH_HELP_WORDS = Object.freeze(['ヘルプ', '使い方', 'つかいかた', 'help', '?', '帮助', '用法', '도움말'])
 export const DEFAULT_REPLY_WINDOW_MS = 10 * 60_000
 export const DEFAULT_QUOTE_RETENTION_MS = 7 * 24 * 60 * 60_000
 const MIN_QUOTE_MATCH = 4
-// 【アプリ名】（ja / zh）か [App name]（en）
+// 【アプリ名】（ja / zh）か [App name]（en / ko）
 const PREFIX_RE = /^(?:【([^】\n]{1,40})】|\[([^\]\n]{1,40})\])/u
 
 const fold = (value) => normalizeText(value).toLowerCase()

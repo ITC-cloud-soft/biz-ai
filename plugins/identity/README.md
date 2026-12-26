@@ -69,7 +69,7 @@ Answers on how to use the system (as in the first production user's design): que
 ## Extension points
 - Wording: `messages` / `unlinkedReply` (plugin) and the registry's `applications[].messages` (per application).
 - Words: `linkKeywords`, `switchWords`. The Japanese defaults stay as they are. If `linkKeywords` is left at the default, any of 連携 / link / 绑定 links an account, and the instructions use the word of the application's language.
-- Language: replies, instructions, the 【ご案内】 frame, the link check's replacement text and the switch replies follow the application manifest's `system.locale` (ja / en / zh, `src/messages.js`). A `messages` override identical to the Japanese default is treated as the default (and shown in that language).
+- Language: replies, instructions, the 【ご案内】 frame, the link check's replacement text and the switch replies follow the application manifest's `system.locale` (ja / en / zh / ko, `src/messages.js`). A `messages` override identical to the Japanese default is treated as the default (and shown in that language).
 - Building blocks: `createIdentityService` / `createRateLimiter` / `linkPattern` are exported from the package, `installAppSwitch` / `createSwitchParser` from `src/app-switch.js` (usable without ctx).
 
 ## Tests

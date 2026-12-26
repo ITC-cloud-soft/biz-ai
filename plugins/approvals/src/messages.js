@@ -1,4 +1,4 @@
-// messages.js — every user-facing word of bridge-approvals in the three languages of the framework (ja / en / zh).
+// messages.js — every user-facing word of bridge-approvals in the four languages of the framework (ja / en / zh / ko).
 // The language and the time zone are the business system's (its manifest's system.locale / system.timezone, read with
 // @dsh-bridge/dsh-core localeOf / timeZoneOf). Without a manifest: Japanese (the words below under ja, as before).
 // The same keys in every language. Reply words (w) are { approve: string[], reject: string[] }: the first word of each is shown.
@@ -9,12 +9,14 @@ export const REPLY_WORDS = Object.freeze({
   ja: Object.freeze({ approve: Object.freeze(['承認']), reject: Object.freeze(['差戻']) }),
   en: Object.freeze({ approve: Object.freeze(['Approve']), reject: Object.freeze(['Reject']) }),
   zh: Object.freeze({ approve: Object.freeze(['批准']), reject: Object.freeze(['驳回']) }),
+  ko: Object.freeze({ approve: Object.freeze(['승인']), reject: Object.freeze(['반려']) }),
 })
 
 /** The words that cancel a pending 差戻 (any language: the reply that follows a reject button). */
 export const CANCEL_WORDS = Object.freeze(new Set([
   '取消', '取り消し', '取消し', 'キャンセル', 'やめる', 'cancel',
   'never mind', '算了', '不驳回', '撤销',
+  '취소', '그만',
 ]))
 
 const ja = {
@@ -268,9 +270,90 @@ const zh = {
   noApplication: '此机器人未分配给任何业务系统。请联系管理员。',
 }
 
-export const MESSAGES = Object.freeze({ ja, en, zh })
+const ko = {
+  approved: '승인했습니다. 감사합니다. 결과는 카드에도 반영됩니다.',
+  rejected: '반려했습니다. 감사합니다. 사유와 함께 신청자에게 돌려보냅니다.',
+  reasonDialogTitle: '반려 사유',
+  reasonDialogLabel: '반려 사유를 입력해 주세요',
+  reasonCancelled: '반려를 취소했습니다. 요청은 그대로 남아 있습니다.',
+  askReason: (code, w = REPLY_WORDS.ko) =>
+    `반려 사유를 이 채팅에 그대로 보내 주세요(10분 이내). 그만두시려면 "취소"라고 보내 주세요.\n("${w.reject[0]} ${code} 사유" 형식으로 보내도 반려할 수 있습니다. 예: ${w.reject[0]} ${code} 금액을 확인해 주세요)`,
+  reasonRequired: (code, w = REPLY_WORDS.ko) =>
+    `반려하려면 사유가 필요합니다. 번호 뒤에 사유를 이어서 보내 주세요.\n예: ${w.reject[0]} ${code} 금액을 확인해 주세요`,
+  reasonInputLabel: '반려 사유',
+  reasonInputPlaceholder: '예: 금액을 확인해 주세요',
+  notFound: '이 승인 요청을 찾지 못했습니다. 이미 처리되었거나 기한이 지났을 수 있습니다. 업무 시스템 웹에서 확인해 주세요.',
+  notYours: '이 승인 요청은 회원님께 온 것이 아닙니다.',
+  unknownAction: '알 수 없는 조작입니다.',
+  finished: {
+    approved: '이 승인 요청은 이미 승인되었습니다.',
+    rejected: '이 승인 요청은 이미 반려되었습니다.',
+    cancelled: '이 승인 요청은 취소되었습니다.',
+    expired: '이 승인 요청은 기한이 지났습니다.',
+    decided: '이 승인 요청은 이미 처리되었습니다.',
+  },
+  remaining: (n) => (Number.isInteger(n) ? ` (${n}회 남음)` : ''),
+  code: {
+    token_or_reply_code_required: '입력 내용에 오류가 있습니다(버튼 또는 회신 코드가 필요합니다).',
+    comment_required: '반려하려면 사유가 필요합니다.',
+    identity_not_linked: '이 계정은 직원과 연동되어 있지 않습니다. 업무 시스템 웹에서 채팅 계정을 연동해 주세요.',
+    delivery_not_found: '이 승인 요청의 수신자를 찾지 못했습니다. 업무 시스템 웹에서 확인해 주세요.',
+    identity_mismatch: '이 승인 요청은 회원님께 온 것이 아닙니다.',
+    invalid_reply_code: (remaining) => `회신 코드가 올바르지 않습니다.${Number.isInteger(remaining) ? ` (${remaining}회 남음)` : ''}`,
+    role_not_permitted: '이 승인에 필요한 역할이 없어 결정할 수 없습니다.',
+    self_approval_forbidden: '신청자 본인은 승인하거나 반려할 수 없습니다.',
+    delivery_locked: '회신 코드 오류가 반복되어 이 요청은 채팅에서 처리할 수 없게 되었습니다. 업무 시스템 웹에서 처리해 주세요.',
+    too_many_attempts: '시도 횟수가 너무 많습니다. 잠시 후 다시 시도해 주세요.',
+    delivery_used: '이 버튼 또는 회신 코드는 이미 사용되었습니다.',
+    delivery_revoked: '이 요청은 무효가 되었습니다(다른 분이 결정했거나 취소되었습니다).',
+    expired: '승인 기한이 지났습니다. 업무 시스템 웹에서 확인해 주세요.',
+    delegation_not_permitted: '시스템 설정 문제로 처리하지 못했습니다. 관리자에게 문의해 주세요.',
+  },
+  error: {
+    unreachable: '업무 시스템에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.',
+    badRequest: '입력 내용에 오류가 있습니다.',
+    commentRequired: '반려하려면 사유가 필요합니다.',
+    unauthorized: '시스템 설정 문제로 처리하지 못했습니다(인증 오류). 관리자에게 문의해 주세요.',
+    forbidden: '이 승인을 처리할 권한이 없습니다(신청자 본인이나 필요한 역할이 없는 분은 결정할 수 없습니다).',
+    notFound: '이 승인 요청을 찾지 못했습니다.',
+    conflict: '이 승인 요청은 이미 처리되었습니다.',
+    gone: '승인 기한이 지났거나, 이 버튼 또는 코드는 이미 사용되었습니다.',
+    server: '업무 시스템에서 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.',
+  },
+  footer: (code, w = REPLY_WORDS.ko) => `글자로 회신하려면: "${w.approve[0]} ${code}" / "${w.reject[0]} ${code} 사유"`,
+  statusFooter: {
+    approved: '상태: 승인됨',
+    rejected: '상태: 반려됨',
+    expired: '상태: 기한 만료',
+    cancelled: '상태: 취소됨',
+    replaced: '상태: 무효(다시 보냄)',
+  },
+  statusLabel: { approved: '승인됨', rejected: '반려됨', expired: '기한 만료', cancelled: '취소됨', replaced: '무효', decided: '처리됨' },
+  statusBody: {
+    approved: '이 승인 요청은 승인되었습니다. 처리하실 일은 없습니다.',
+    rejected: '이 승인 요청은 반려되어 신청자에게 돌아갔습니다. 처리하실 일은 없습니다.',
+    expired: '이 승인 요청은 기한이 지났습니다. 필요하면 업무 시스템 웹에서 다시 요청해 주세요.',
+    cancelled: '이 승인 요청은 취소되었습니다. 처리하실 일은 없습니다.',
+    replaced: '이 요청은 다른 연락처로 다시 보내졌습니다. 새 메시지에서 처리해 주세요.',
+    decided: '이 승인 요청은 처리되었습니다. 처리하실 일은 없습니다.',
+  },
+  request: {
+    lead: (what) => (what ? `${what} 승인을 부탁드립니다.` : '승인을 부탁드립니다.'),
+    ask: (deadline, w = REPLY_WORDS.ko) => `▶ 부탁드릴 일${deadline ? ` (기한 ${deadline})` : ''}: 내용을 확인하시고 "${w.approve[0]}" 또는 "${w.reject[0]}"를 선택해 주세요.`,
+    buttons: (w = REPLY_WORDS.ko) => [`• ${w.approve[0]}: 이 내용으로 확정합니다`, `• ${w.reject[0]}: 사유를 붙여 신청자에게 돌려보냅니다`],
+  },
+  due: (deadline) => `기한 ${deadline}`,
+  buttonLine: (word, text) => `• ${word}: ${text}`,
+  reference: (body) => `참고: ${body}`,
+  requestTitle: (what) => labelled(intentLabels('ko').approval, what || '승인 요청'),
+  finalTitle: (what, state) => labelled(intentLabels('ko').info, `${what ? `${what} 승인 요청` : '승인 요청'} (${state})`),
+  detailLink: '업무 시스템 웹에서 자세히 보기',
+  noApplication: '이 봇은 어떤 업무 시스템에도 배정되어 있지 않습니다. 관리자에게 문의해 주세요.',
+}
 
-/** The words of a language ('ja' | 'en' | 'zh' or a BCP 47 locale; missing → ja). */
+export const MESSAGES = Object.freeze({ ja, en, zh, ko })
+
+/** The words of a language ('ja' | 'en' | 'zh' | 'ko' or a BCP 47 locale; missing → ja). */
 export const messagesFor = (locale) => MESSAGES[frameLocale(locale)]
 /** The default reply words of a language. */
 export const replyWordsFor = (locale) => REPLY_WORDS[frameLocale(locale)]

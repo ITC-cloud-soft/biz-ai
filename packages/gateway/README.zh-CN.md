@@ -127,7 +127,7 @@ await gateway.rpc('/assistant', 'message.send', { ticket, agent, text, attachmen
   （图片 `{ kind:'image', mediaType, data, name }`，文档 `{ kind:'document', name, kind2, text, truncated, pageImages? }`）。失败为 `{ ok: false, error, status, details? }`
   （`attachmentErrorStatus`：`attachments_not_allowed` 403，连不上业务系统的 `attachment_prepare_failed` 502，其余 422）。
 - 文件名和内容不写入日志（`summary` 只有数量、类型和大小）。文本为空时使用 `DEFAULT_ATTACHMENT_PROMPT`（bridge-assistant 也使用同一句）。
-  英文、中文的业务系统用 `attachmentPromptFor(manifest.system.locale)`（`ATTACHMENT_PROMPTS` 中的 ja / en / zh；其他语言用 en，
+  英文、中文、韩文的业务系统用 `attachmentPromptFor(manifest.system.locale)`（`ATTACHMENT_PROMPTS` 中的 ja / en / zh / ko；其他语言用 en，
   未设置时用 ja）。即使把空文本原样传给 message.send，bridge-assistant 也会以该应用的语言填入同一句。
 - 扫描版 PDF（OCR）：业务系统返回的文档 `pageImages`（JPEG 页面，最多 `MAX_SCANNED_PAGES` = 10 页，只取格式正确的）会附在文档附件上一并传递。
   `labels` 中带 `scannedPages`（页数）。`imagesSupported === false` 时返回 `images_not_supported`（`details.reason: 'scanned_pdf'`）。

@@ -15,7 +15,7 @@
 |---|---|---|
 | `enabled` | `true` | 業務システムの呼び出しに応答する |
 | `intervalSeconds` | `10` | 問い合わせの間隔 |
-| `claimLimit` | `2` | 1 リクエストで引き受ける呼び出し数（1-4） |
+| `claimLimit` | `2` | 1 リクエストで引き受ける呼び出し数（1〜8。業務システム側でさらに小さく制限される場合があります） |
 | `concurrency` | `2` | 同時に行うモデルリクエスト数（1-8） |
 
 inject: `llm`、`connection`、`typertGateway`。提供：`ctx.bridgeCompletions`（`tick()`、`stats()`）。

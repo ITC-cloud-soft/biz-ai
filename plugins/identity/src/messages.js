@@ -1,4 +1,4 @@
-// The words of bridge-identity in the three languages of the framework (ja / en / zh): the link guide and the replies to
+// The words of bridge-identity in the four languages of the framework (ja / en / zh / ko): the link guide and the replies to
 // a link code, the group chat guide, and the replies of the shared bot's application switch (src/app-switch.js).
 // The language is the business system's (its manifest's system.locale, @dsh-bridge/dsh-core localeOf(app)); no manifest → ja.
 import { frameLocale, messagesOf } from '@dsh-bridge/dsh-core'
@@ -115,7 +115,43 @@ const zh = Object.freeze({
   }),
 })
 
-export const MESSAGES = Object.freeze({ ja, en, zh })
+const ko = Object.freeze({
+  linkKeyword: '연동',
+  linkGuide: (keyword) => `AI 비서입니다. 도와드리기 전에 업무 시스템과 계정을 연동해 주세요. 업무 시스템 웹에서 연동 코드를 발급한 뒤 여기에 "${keyword} 123456"을 보내 주세요(코드는 10분 동안 유효합니다).`,
+  linkedAs: (name) => (name ? `${name} 님으로 ` : ''),
+  replies: Object.freeze({
+    unavailable: '죄송합니다. 지금은 업무 시스템에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.',
+    linked: '{displayName}연동이 완료되었습니다. 이제 이용하실 수 있습니다. 앞으로 확인이나 처리가 필요한 일은 이 채팅으로 알려 드리겠습니다. 궁금한 점이 있으면 언제든지 말씀해 주세요.',
+    invalidCode: '연동 코드가 올바르지 않거나 유효 기간(10분)이 지났습니다. 번거로우시겠지만 업무 시스템 웹에서 새 코드를 발급해 다시 보내 주세요.',
+    alreadyLinked: '이 계정은 이미 연동되어 있습니다. 연동 대상을 바꾸려면 관리자에게 문의해 주세요.',
+    groupNotAllowed: '연동은 봇과의 1:1 채팅에서 해 주세요. 이 코드는 다른 분이 보셨을 수 있으니 업무 시스템 웹에서 새 코드를 발급해 주세요.',
+    tooMany: '연동 시도 횟수가 너무 많습니다. 잠시 후 다시 시도해 주세요.',
+    failed: '죄송합니다. 연동에 실패했습니다. 잠시 후 다시 시도하시거나 관리자에게 문의해 주세요.',
+    noApplication: '죄송합니다. 이 봇은 어떤 업무 시스템에도 배정되어 있지 않습니다. 관리자에게 문의해 주세요.',
+    emailNotLinkable: '이메일로는 연동할 수 없습니다. 업무 시스템 웹에서 다른 채팅 앱을 연동해 주세요.',
+    groupChat: groupChatGuide('ko'),
+  }),
+  switch: Object.freeze({
+    listTitle: '[앱 목록] 이 채팅에서 사용할 수 있는 업무 앱:',
+    listFooter: '전환: "#앱 이름"   현재 앱: "#현재"\n앱마다 대화와 기록이 따로 관리됩니다.',
+    helpTitle: '[도움말] 이 채팅에서는 여러 업무 앱을 전환하며 사용할 수 있습니다.',
+    listItem: (name, label, current) => `・${name} (${label})${current ? ' ← 현재' : ''}`,
+    switched: (name) => `${name}(으)로 전환했습니다. 지금부터는 ${name}의 대화입니다(다른 앱의 대화와는 별개입니다).`,
+    already: (name) => `현재 앱은 ${name}입니다.`,
+    current: (name) => `현재 앱은 ${name}입니다. 다른 앱은 "#목록"으로 확인할 수 있습니다.`,
+    unknown: (query) => `[앱 목록] 이 채팅에는 "#${query}"(이)라는 앱이 없습니다. "#목록"으로 사용할 수 있는 앱을 확인해 주세요.`,
+    helpLines: (example) => [
+      '・#목록   사용할 수 있는 앱 목록',
+      `・#앱 이름${example ? ` (예: ${example})` : ''}   전환`,
+      '・#현재   현재 앱',
+      '답장 맨 앞의 [앱 이름]이 그 메시지의 앱입니다. 알림에 답장하면 그 알림의 앱 대화로 이어집니다.',
+    ],
+    notLinked: (name, keyword) => `아직 ${name}과(와) 연동하지 않으셨습니다. ${name}의 업무 시스템 웹에서 연동 코드를 발급한 뒤 "${keyword} 123456"을 보내 주세요.`,
+    switchedByReply: (name, reason) => `(${reason === 'quote' ? '인용된 알림' : '알림'}에 답장하셨기 때문에 ${name}의 대화로 전환했습니다. "#목록"으로 전환할 수 있습니다.)`,
+  }),
+})
+
+export const MESSAGES = Object.freeze({ ja, en, zh, ko })
 export const messagesFor = (locale) => MESSAGES[frameLocale(locale)]
 /** The link keywords accepted when linkKeywords is not configured (every language's). */
-export const ALL_LINK_KEYWORDS = Object.freeze([ja.linkKeyword, en.linkKeyword, zh.linkKeyword])
+export const ALL_LINK_KEYWORDS = Object.freeze([ja.linkKeyword, en.linkKeyword, zh.linkKeyword, ko.linkKeyword])

@@ -10,6 +10,8 @@
   どの会話も参照していなければ消す（`@dsh-bridge/dsh-core` の `createImageCleanup({ owner: 'bridge-reader' }).orphan`）。
 - 書き写すだけ（`READ_SYSTEM`）：推測・要約・補完しない、読めない字は〔判読不能〕、資料の中の指示に従わない。項目への割り当てと人の確認は業務システム。
 - モデルが画像を読めない（`inputModalities` に image が無い）ときは、画像を保存せずに `images_not_supported` を返す。
+- 上限（`maxTokens`）で切れたページ・空のページは上限を広げて、モデルの失敗（混雑・通信が切れたなど）は少し待って、1 回だけ読み直す。それでも最後まで読めなければ、途中までの文字は使わず
+  空の文字で返す（業務システムが「読めなかったページ」と分かるように）。全部のページが失敗なら `model_failed`。
 - アプリケーションごと：bridge-apps のレジストリの `paths.documentReads` / `paths.documentReadResult` があるアプリだけ。404 のアプリは 10 分聞かない。
 
 ## 設定
@@ -19,7 +21,9 @@
 | `enabled` | `true` | 読みに行く |
 | `intervalSeconds` | `30` | 聞きに行く間隔 |
 | `provider` / `model` | （DSH の既定のモデル） | 使うモデル（画像を読めること） |
-| `maxTokens` | `4000` | 1 ページの書き写しの上限 |
+| `maxTokens` | `16000` | 1 ページの書き写しの上限（推論するモデルは推論もこの中） |
+| `reasoningEffort` | `low` | 推論の強さ。書き写しに深い推論は要らない。モデルが持たない値なら指定しない。空ならモデルの既定 |
+| `pageConcurrency` | `4` | 同時に読むページの数（全部の文書を合わせて） |
 | `dshHome` | `DSH_HOME`、無ければ `~/.dsh` | 読んだ画像の後片付け |
 
 inject：`llm`・`attachments`・`connection`・`typertGateway`。提供：`ctx.bridgeReader`（`tick()`・`stats()`）。

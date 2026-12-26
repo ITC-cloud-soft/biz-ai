@@ -18,7 +18,7 @@ so it leaves the call (system, prompt, maxTokens, optional fallback model) at `G
 |---|---|---|
 | `enabled` | `true` | Answer the business system's calls |
 | `intervalSeconds` | `10` | How often to ask |
-| `claimLimit` | `2` | Calls claimed per request (1–4) |
+| `claimLimit` | `2` | Calls claimed per request (1–8; the business system may cap it lower) |
 | `concurrency` | `2` | Model requests at the same time (1–8) |
 
 inject: `llm`, `connection`, `typertGateway`. Provides: `ctx.bridgeCompletions` (`tick()`, `stats()`).

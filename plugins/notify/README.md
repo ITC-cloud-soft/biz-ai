@@ -31,7 +31,7 @@ A generic engine for IM notifications of business events. **The recipients, each
 Every notification has, on line 1, a label — 【ご報告】 (report), 【対応のお願い】 (action requested), 【至急】 (urgent), also 【承認のお願い】 (approval requested) and 【ご相談】 (consultation) — and a subject; then a greeting for the time of day, the facts, ▶ what we ask of you (or 「ご対応は不要です」, "no action needed"),
 the link, and the signature 「— <アプリ名> AI 秘書」 ("— <app name> AI secretary"; if the AI employee has a nickname, 「— <呼び名>（<アプリ名> AI 秘書）」, "— <nickname> (<app name> AI secretary)". The nickname comes from the business system's profile
 (bridge-apps' `app.aiProfile()`, bridge-persona) and is added to the fixed texts and default instructions of notifications, automatic-task reports and daily reports)
-(the frame is @dsh-bridge/dsh-core's `frameMessage` / `noticeCard`). The labels and texts are shown here in Japanese; the frame follows the manifest's `system.locale` (ja / en / zh, default ja), and the greeting uses the manifest's `system.timezone` (default Asia/Tokyo).
+(the frame is @dsh-bridge/dsh-core's `frameMessage` / `noticeCard`). The labels and texts are shown here in Japanese; the frame follows the manifest's `system.locale` (ja / en / zh / ko, default ja), and the greeting uses the manifest's `system.timezone` (default Asia/Tokyo).
 How the text is chosen (`src/templates.js`):
 1. **Template module** (extension point below): `render(input)` or `templates[<template>]`.
 2. **The manifest's templates**: `templates.<template>.description` with `{param}` filled only with numbers, dates and times (anything else becomes "—"), `intent` (info / action / urgent / approval / consult),

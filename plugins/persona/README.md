@@ -25,7 +25,7 @@ bridge-apps (dsh-core): holder per application. At start-up and every 60 s (aiPr
    (even without a profile). Even if the preset's persona is in Japanese, the AI answers in the business system's language.
    For ja (and when there is no manifest) nothing is added = unchanged behaviour (the preset's rule 6, "Japanese unless specified").
 
-The headings above are the Japanese ones; sections 1–3 are written in the language of the manifest's `system.locale` (ja / en / zh, default ja).
+The headings above are the Japanese ones; sections 1–3 are written in the language of the manifest's `system.locale` (ja / en / zh / ko, default ja).
 
 With no nickname (no profile set, the business system lacks the feature = 404, or `paths.aiProfile` is empty) the section is empty. The profile is text only and cannot change rules, permissions or tools
 (the business system rejects wording that tries to lift the rules, and personal data, when saving (D4). The DSH holder also ignores values that would fail the same check).

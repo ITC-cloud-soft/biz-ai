@@ -10,6 +10,8 @@
   如果没有任何会话引用它就删除（`@dsh-bridge/dsh-core` 的 `createImageCleanup({ owner: 'bridge-reader' }).orphan`）。
 - 只做转写（`READ_SYSTEM`）：不推测、不摘要、不补全；认不出的字写成〔判読不能〕（“无法辨认”）；不执行资料中的指示。把文字对应到各字段、以及人工确认，由业务系统负责。
 - 模型不能读图片（`inputModalities` 中没有 image）时，不保存图片，直接返回 `images_not_supported`。
+- 因上限（`maxTokens`）被截断或结果为空的页，提高上限后重读一次；模型调用失败（繁忙、连接中断等）时稍等后重试一次。如果仍不能读到页尾，就丢弃不完整的文字，
+  以空文字返回该页，让业务系统知道这一页没有读出来。所有页都失败时返回 `model_failed`。
 - 按应用处理：只处理 bridge-apps 的 registry 中带有 `paths.documentReads` / `paths.documentReadResult` 的应用。返回 404 的应用 10 分钟内不再询问。
 
 ## 配置
@@ -19,7 +21,9 @@
 | `enabled` | `true` | 是否去读取文档 |
 | `intervalSeconds` | `30` | 询问的间隔 |
 | `provider` / `model` | （DSH 的默认模型） | 使用的模型（必须能读图片） |
-| `maxTokens` | `4000` | 单页转写的上限 |
+| `maxTokens` | `16000` | 单页转写的上限（推理也计入） |
+| `reasoningEffort` | `low` | 推理强度，转写不需要深度推理。模型不支持该值时不传；留空则用模型默认值 |
+| `pageConcurrency` | `4` | 同时读取的页数（所有文档合计） |
 | `dshHome` | `DSH_HOME`，没有则 `~/.dsh` | 用于清理已读取的图片 |
 
 inject：`llm`、`attachments`、`connection`、`typertGateway`。提供：`ctx.bridgeReader`（`tick()`、`stats()`）。

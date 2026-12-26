@@ -12,7 +12,7 @@
 import { FRAME_MESSAGES, messagesOf } from './messages.js'
 
 export const DEFAULT_LINK_REPLACEMENT = FRAME_MESSAGES.ja.linkRemoved
-/** The replacement in the business system's language (ja「（リンクを省きました）」/ en "(link removed)" / zh「（已省略链接）」). */
+/** The replacement in the business system's language (ja「（リンクを省きました）」/ en "(link removed)" / zh「（已省略链接）」/ ko "(링크를 생략했습니다)"). */
 export const linkReplacement = (locale) => messagesOf(locale).linkRemoved
 // a URL ends at white space, quotes, brackets and Japanese punctuation
 const URL_RE = /https?:\/\/[^\s<>"'`「」『』（）()［］[\]{}、。，！？]+/g

@@ -1,9 +1,9 @@
-// The words of purchase-requests in its three languages (en / ja / zh). The instance has one language (createPurchaseApp
+// The words of purchase-requests in its four languages (en / ja / zh / ko). The instance has one language (createPurchaseApp
 // { locale }): its manifest (system name, event labels, notification templates), the approval card and the chat replies to
 // a decision are written in it. Only numbers, dates and request numbers are filled in: never names, never reasons.
 // The chat frame around them (labels, greeting, signature, reply-code hint) is the framework's: it follows the served
 // manifest's system.locale.
-export const LOCALES = Object.freeze(['en', 'ja', 'zh'])
+export const LOCALES = Object.freeze(['en', 'ja', 'zh', 'ko'])
 
 const yen = (n) => Number(n).toLocaleString('en-US')
 
@@ -112,6 +112,42 @@ export const MESSAGES = Object.freeze({
       'purchase.rejected': {
         description: '您的采购申请 PR-{requestNumber} 被退回了。',
         action: '请在采购申请系统中查看意见，需要时重新提交。',
+      },
+    },
+  },
+
+  ko: {
+    systemName: '구매 신청',
+    systemLocale: 'ko-KR',
+    systemTimezone: 'Asia/Seoul',
+    amount: (n) => `¥${yen(n)}`,
+    item: (item, quantity) => `${item} × ${quantity}`,
+    days: (n) => `${n}일`,
+    card: {
+      title: '구매 신청',
+      fields: { request: '신청 번호', item: '품목', amount: '금액', waiting: '대기 일수' },
+      lead: (no, days) => `${no} 건이 ${days}일째 결정을 기다리고 있습니다.`,
+      ask: '여기에서 승인 또는 반려를 선택해 주세요. 결과는 구매 신청 시스템에 기록됩니다.',
+      buttons: { approve: '승인하고 신청자에게 알립니다', reject: '신청자에게 돌려보냅니다' },
+      replies: { approved: '승인했습니다. 구매 신청 시스템에 기록하고 신청자에게 알리고 있습니다.', rejected: '반려했습니다. 구매 신청 시스템에 기록하고 신청자에게 알리고 있습니다.' },
+      statusBody: {
+        approved: '구매 신청 시스템에서 승인되었습니다. 처리하실 일은 없습니다.',
+        rejected: '구매 신청 시스템에서 신청자에게 돌려보냈습니다. 처리하실 일은 없습니다.',
+        expired: '이 승인 요청은 기한이 지났습니다. 구매 신청 시스템에서 결정해 주세요.',
+        cancelled: '이 신청은 취소되었습니다. 처리하실 일은 없습니다.',
+      },
+      body: '자세한 내용은 구매 신청 시스템에서 확인할 수 있습니다.',
+    },
+    events: { 'purchase.unanswered': '구매 신청 결정 대기', 'purchase.decided': '구매 신청 처리 결과' },
+    templates: {
+      'purchase.unanswered': {
+        description: '구매 신청 PR-{requestNumber} 건이 {daysWaiting}일째 결정을 기다리고 있습니다.',
+        action: '이 채팅의 카드(또는 구매 신청 시스템)에서 승인 또는 반려를 선택해 주세요.',
+      },
+      'purchase.approved': { description: '구매 신청 PR-{requestNumber} 건이 승인되었습니다.' },
+      'purchase.rejected': {
+        description: '구매 신청 PR-{requestNumber} 건이 반려되었습니다.',
+        action: '구매 신청 시스템에서 코멘트를 확인하고 필요하면 다시 신청해 주세요.',
       },
     },
   },

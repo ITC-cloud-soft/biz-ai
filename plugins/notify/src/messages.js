@@ -1,18 +1,18 @@
-// messages.js — every fixed word bridge-notify writes to people, in the three languages of the framework (ja / en / zh).
+// messages.js — every fixed word bridge-notify writes to people, in the four languages of the framework (ja / en / zh / ko).
 // The language is the business system's (its manifest's system.locale, @dsh-bridge/dsh-core localeOf / frameSettingsOf);
 // without a manifest it is Japanese, exactly as before. The frame itself (labels, greeting, signature, link line) is
 // @dsh-bridge/dsh-core's; here are only the sentences bridge-notify adds.
 import { frameLocale, frameLabels, signatureOf } from '@dsh-bridge/dsh-core'
 
-/** The default keyword of the AI report command per language (all three are accepted while the setting is the default). */
-export const REPORT_COMMANDS = Object.freeze({ ja: '定時報告', en: 'daily report', zh: '定时报告' })
+/** The default keyword of the AI report command per language (all four are accepted while the setting is the default). */
+export const REPORT_COMMANDS = Object.freeze({ ja: '定時報告', en: 'daily report', zh: '定时报告', ko: '정기 보고' })
 
 /** The words after the keyword (any language): on / off / test, the rest (and nothing) = status. */
 export const COMMAND_WORDS = Object.freeze({
-  on: Object.freeze(['オン', 'on', '開始', '有効', '开启', '打开', '开始']),
-  off: Object.freeze(['オフ', 'off', '停止', '無効', '关闭']),
-  test: Object.freeze(['テスト', 'test', '测试']),
-  status: Object.freeze(['状態', '確認', 'status', '状态', '查看']),
+  on: Object.freeze(['オン', 'on', '開始', '有効', '开启', '打开', '开始', '켜기', '켜', '시작']),
+  off: Object.freeze(['オフ', 'off', '停止', '無効', '关闭', '끄기', '꺼', '중지']),
+  test: Object.freeze(['テスト', 'test', '测试', '테스트']),
+  status: Object.freeze(['状態', '確認', 'status', '状态', '查看', '상태', '확인']),
 })
 
 const tzJa = (tz) => (tz === 'Asia/Tokyo' ? '日本時間' : tz)
@@ -126,9 +126,45 @@ const zh = Object.freeze({
   }),
 })
 
-export const MESSAGES = Object.freeze({ ja, en, zh })
+const ko = Object.freeze({
+  fallback: Object.freeze({ title: '알림', text: '업무 시스템 웹에 새 알림이 있습니다.' }),
+  reportOpening: '현재 업무 현황을 보고드립니다.',
+  audience: Object.freeze({
+    needsDecision: Object.freeze({ lead: 'AI 자동 처리로 확인해 주셨으면 하는 내용을 정리했습니다.', ask: '업무 시스템 웹에서 내용을 확인하시고 처리해 주세요.' }),
+    failed: Object.freeze({ lead: 'AI 자동 처리를 완료하지 못했습니다.', note: '자세한 내용은 업무 시스템 웹에서 확인해 주세요.' }),
+    done: Object.freeze({ lead: 'AI 자동 처리가 완료되었습니다.' }),
+  }),
+  report: Object.freeze({
+    templateLead: '정기 업무 보고 시간이 되었습니다. 최신 현황은 업무 시스템 웹의 대시보드에서 확인해 주세요.',
+    targetName: '정기 업무 보고 (AI 직원)',
+    prompt: ({ namespace, name, signature, label }) => `정기 업무 보고 시간입니다. ${namespace}_* 도구로 최신 업무 현황을 확인하고, ${name}의 AI 비서로서 담당자에게 간결한 보고를 반드시 1통만 한국어로 보내 주세요. `
+      + `첫 줄은 "${label}"와 날짜·시각, 다음으로 시간대에 맞는 인사(이름은 쓰지 않음)를 씁니다. "■ 처리가 필요한 일"(건수가 1 이상이고 누군가 처리해야 하는 것만. 역할명과 할 일을 부탁의 형태로)과 `
+      + `"■ 참고"(정보만)를 나누고, 처리가 필요한 일이 없으면 한 문장으로 그렇게 덧붙입니다. 마지막 줄은 "${signature}"입니다. `
+      + '이름·개인정보·자유 기술은 쓰지 않습니다. 건수는 도구 결과 그대로 쓰고 추측으로 채우지 않습니다. 이 보고에서는 proactive_reclaim을 사용하지 않습니다.',
+    systemName: '업무 시스템',
+  }),
+  replies: Object.freeze({
+    enabled: (times, delivery, tz, k) => `알겠습니다. 정기 업무 보고를 켰습니다(매일 ${times.join(', ')}, ${tz}). 이 대화로 보고드리겠습니다.`
+      + (delivery === 'im' ? '' : ' (이 채널에서는 보고를 자동으로 전달할 수 없어 DSH 대화에만 남습니다.)')
+      + ` 멈추려면 "${k} 끄기", 지금 바로 시험하려면 "${k} 테스트"라고 보내 주세요.`,
+    disabled: (n, k) => (n ? `알겠습니다. 정기 업무 보고를 껐습니다. 다시 필요해지면 "${k} 켜기"라고 보내 주세요.` : `정기 업무 보고가 설정되어 있지 않습니다. 시작하려면 "${k} 켜기"라고 보내 주세요.`),
+    status: (times, k) => (times.length ? `정기 업무 보고가 켜져 있습니다(매일 ${times.join(', ')}). 이 시각에 이 대화로 보고드립니다.` : `정기 업무 보고가 꺼져 있습니다. "${k} 켜기"로 시작할 수 있습니다.`),
+    fired: '정기 업무 보고를 지금 한 번 실행했습니다. 정리되는 대로 이 대화로 보내 드리겠습니다.',
+    notEnabled: (k) => `정기 업무 보고가 꺼져 있습니다. 먼저 "${k} 켜기"라고 보내 주세요.`,
+    notLinked: '이 계정은 아직 업무 시스템과 연동되지 않았습니다. 번거로우시겠지만 업무 시스템 웹에서 채팅 계정을 연동한 뒤 다시 시도해 주세요.',
+    role: '죄송합니다. 정기 업무 보고는 설정된 역할(관리자·책임자 등)을 가진 분만 설정할 수 있습니다.',
+    direct: '정기 업무 보고 설정은 봇과의 1:1 채팅에서 해 주세요.',
+    noSession: (k) => `번거로우시겠지만 먼저 이 대화에서 AI 직원에게 한 번 말을 건 뒤, 다시 "${k} 켜기"라고 보내 주세요.`,
+    noTimes: '보고 시각이 아직 설정되지 않았습니다(업무 시스템의 정기 보고 설정 또는 manifest의 reports). 관리자에게 설정을 요청해 주세요.',
+    unavailable: '죄송합니다. 이 환경에서는 정기 호출(dsh-proactive)을 사용할 수 없습니다. 관리자에게 문의해 주세요.',
+    failed: '죄송합니다. 정기 업무 보고 설정에 실패했습니다. 잠시 후 다시 시도하시거나 관리자에게 문의해 주세요.',
+    noApplication: '죄송합니다. 이 봇은 어떤 업무 시스템에도 배정되어 있지 않습니다. 관리자에게 문의해 주세요.',
+  }),
+})
 
-/** The words of a language ('ja' | 'en' | 'zh' or a BCP 47 locale; missing → ja). */
+export const MESSAGES = Object.freeze({ ja, en, zh, ko })
+
+/** The words of a language ('ja' | 'en' | 'zh' | 'ko' or a BCP 47 locale; missing → ja). */
 export const messagesFor = (locale) => MESSAGES[frameLocale(locale)]
 
 /** The default AI report instructions in the language of the application (namespace, name, signature from the app). */

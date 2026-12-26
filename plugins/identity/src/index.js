@@ -38,7 +38,7 @@ export { MESSAGES, messagesFor, ALL_LINK_KEYWORDS }
  * - 生のエラーの除去（errorGuard）：同じ answer filter で、リンクの検査の前に、答えに残ったツールの生のエラー（HTTP の状態・
  *   エラーコード・trace id）を取り除く。ツールのエラーはそもそも平易な一文でモデルに渡る（dsh-core tool-errors.js）。これは念のための網。
  *
- * 言語（ja / en / zh）：案内・返事・使い方の答えの枠・リンクを省いたしるしは、そのアプリケーションの manifest の system.locale
+ * 言語（ja / en / zh / ko）：案内・返事・使い方の答えの枠・リンクを省いたしるしは、そのアプリケーションの manifest の system.locale
  * （@dsh-bridge/dsh-core localeOf。manifest が無ければ日本語）。文言は src/messages.js。linkKeywords を設定していなければ
  * 連携 / link / 绑定 のどれでも受け付け、案内にはその言語の語を出す。設定の messages が日本語の既定と同じ文なら既定とみなす
  * （製品 profile の雛形が messages.groupChat に日本語の既定を書いているため）。
@@ -53,7 +53,7 @@ export const SERVICE = 'bridgeIdentity'
 
 export const DEFAULT_LINK_KEYWORDS = Object.freeze(['連携'])
 
-/** 未連携の案内（キーワードは linkKeywords の先頭。locale：ja / en / zh、既定 ja）。 */
+/** 未連携の案内（キーワードは linkKeywords の先頭。locale：ja / en / zh / ko、既定 ja）。 */
 export function linkGuide(keyword, locale) {
   const m = messagesFor(locale)
   return m.linkGuide(keyword ?? m.linkKeyword)

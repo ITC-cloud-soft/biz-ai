@@ -31,7 +31,7 @@
 每条通知的第 1 行是标签——【ご報告】（报告）、【対応のお願い】（请处理）、【至急】（紧急），以及【承認のお願い】（请审批）、【ご相談】（商量）——和标题，然后是按时段的问候语、事实、▶ 希望对方做的事（或「ご対応は不要です」，即“无需处理”）、
 链接、署名「— <アプリ名> AI 秘書」（“— <应用名> AI 秘书”；AI 员工有称呼时为「— <呼び名>（<アプリ名> AI 秘書）」，即“— <称呼>（<应用名> AI 秘书）”。称呼取自业务系统的资料
 （bridge-apps 的 `app.aiProfile()`、bridge-persona），会加到通知、自动任务报告、定时报告的固定文案和默认指示中）
-（框架是 @dsh-bridge/dsh-core 的 `frameMessage` / `noticeCard`）。这里的标签和文案以日语列出；框架跟随 manifest 的 `system.locale`（ja / en / zh，默认 ja），问候语按 manifest 的 `system.timezone`（默认 Asia/Tokyo）判断时段。
+（框架是 @dsh-bridge/dsh-core 的 `frameMessage` / `noticeCard`）。这里的标签和文案以日语列出；框架跟随 manifest 的 `system.locale`（ja / en / zh / ko，默认 ja），问候语按 manifest 的 `system.timezone`（默认 Asia/Tokyo）判断时段。
 文案的决定方式（`src/templates.js`）：
 1. **文案模块**（见下方扩展点）：`render(input)` 或 `templates[<template>]`。
 2. **manifest 的 templates**：`templates.<template>.description` 中的 `{param}` 只用数值、日期、时刻填充（其他填“—”），`intent`（info / action / urgent / approval / consult）、

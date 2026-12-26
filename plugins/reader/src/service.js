@@ -68,9 +68,10 @@ export function createReaderService({ registry, read, enabled = () => true, now 
       else logger.warn?.('bridge-reader: claim failed for %s: %s', app.id, error?.code ?? error?.name ?? 'error')
       return
     }
-    for (const raw of Array.isArray(claimed?.reads) ? claimed.reads : []) {
+    // 受け取った文書は同時に進める（同時に読むページの数は read の側が決める）
+    await Promise.all((Array.isArray(claimed?.reads) ? claimed.reads : []).map(async (raw) => {
       const r = cleanRead(raw, { maxPages: L.maxPages })
-      if (!r) { stats.skipped += 1; logger.warn?.('bridge-reader: a malformed read was skipped (%s)', app.id); continue }
+      if (!r) { stats.skipped += 1; logger.warn?.('bridge-reader: a malformed read was skipped (%s)', app.id); return }
       let body
       try {
         const pages = await read(r)
@@ -90,7 +91,7 @@ export function createReaderService({ registry, read, enabled = () => true, now 
         // 409 = the claim expired and the business system handed it out again: the newer answer wins, nothing to do
         if (error?.status !== 409) logger.warn?.('bridge-reader: answering a read failed (%s): %s', app.id, error?.code ?? error?.name ?? 'error')
       }
-    }
+    }))
   }
 
   /** One pass over every application; one at a time, never throws. */

@@ -42,10 +42,10 @@ export const DEFAULT_AI_REPORT_COMMAND = '定時報告'
 const escapeRe = (text) => String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 const ALL_WORDS = [...new Set(Object.values(COMMAND_WORDS).flat())]
-/** 設定のキーワードが既定（定時報告）なら、3 つの言語の既定のキーワード（定時報告 / daily report / 定时报告）をどれも受け付ける。 */
+/** 設定のキーワードが既定（定時報告）なら、4 つの言語の既定のキーワード（定時報告 / daily report / 定时报告 / 정기 보고）をどれも受け付ける。 */
 const keywordsOf = (word) => (word === DEFAULT_AI_REPORT_COMMAND ? [...new Set([word, ...Object.values(REPORT_COMMANDS)])] : [word])
 
-/** 「<キーワード> オン / オフ / 状態 / テスト」（en on / off / status / test、zh 开启 / 关闭 / 状态 / 测试 も）の正規表現。 */
+/** 「<キーワード> オン / オフ / 状態 / テスト」（en on / off / status / test、zh 开启 / 关闭 / 状态 / 测试、ko 켜기 / 끄기 / 상태 / 테스트 も）の正規表現。 */
 export function commandPattern(keyword = DEFAULT_AI_REPORT_COMMAND) {
   const word = String(keyword ?? '').normalize('NFKC').trim() || DEFAULT_AI_REPORT_COMMAND
   return new RegExp(`^(?:${keywordsOf(word).map(escapeRe).join('|')})\\s*(${ALL_WORDS.map(escapeRe).join('|')})?$`, 'i')

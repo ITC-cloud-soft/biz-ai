@@ -1,6 +1,6 @@
 // secretary.js — IM の文面を「AI 秘書」の形にそろえる共通部品（docs/GUIDELINE.md の IM 文面の節）。
 //
-// どの通知も 1 行目に意図のラベルを付ける（ja / en / zh）：
+// どの通知も 1 行目に意図のラベルを付ける（ja / en / zh。ko は [알림] [처리 요청] [긴급] [승인 요청] [의견 요청] [정기 보고] [이용 안내]）：
 //   【ご報告】       [FYI]                【通知】     情報だけ（最後に「ご対応は不要です」の一言）
 //   【対応のお願い】 [Action needed]      【请处理】   具体的な対応をお願いする（▶ お願いしたいこと：何を・どこで・いつまでに）
 //   【至急】         [Urgent]             【紧急】     急ぎの対応（安否確認・未打刻など）
@@ -32,7 +32,7 @@ export const intentLabels = (locale) => INTENT_LABELS_BY_LOCALE[frameLocale(loca
 export const frameLabels = (locale) => messagesOf(locale).labels
 const escapeRe = (text) => String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 /**
- * 秘書のラベルで始まる文（【アプリ名】の付け忘れ判定で「既に【…】で始まる」とみなさない）。3 つの言語のどのラベルも：
+ * 秘書のラベルで始まる文（【アプリ名】の付け忘れ判定で「既に【…】で始まる」とみなさない）。4 つの言語のどのラベルも：
  * 【ご報告】…【ご案内】、[FYI] [Action needed] … [How to]、【通知】【请处理】…【使用说明】。
  */
 export const SECRETARY_LABEL_RE = new RegExp(`^(${ALL_LABELS.map(escapeRe).join('|')})`)
@@ -54,7 +54,7 @@ export function intentOfHead(head) {
   return 'info'
 }
 
-/** ラベルと件名をつなぐ（英語のラベル「[…]」の後ろには空白を 1 つ。【…】はそのまま続ける）。 */
+/** ラベルと件名をつなぐ（英語・韓国語のラベル「[…]」の後ろには空白を 1 つ。【…】はそのまま続ける）。 */
 export function labelled(label, title) {
   const head = String(label ?? '')
   const rest = title ? String(title) : ''
@@ -79,6 +79,7 @@ export function wallHour(nowMs, timeZone = DEFAULT_TIME_ZONE) {
  *       （通知を控える時間帯）の対象外の通知か、おやすみ時間を設定していない人だけ）
  *   en：5:00〜11:59 Good morning.、12:00〜17:59 Good afternoon.、18:00〜20:59 Good evening.、21:00〜4:59 Sorry for the late message.
  *   zh：5:00〜9:59 早上好。、10:00〜17:59 您好。、18:00〜20:59 晚上好。、21:00〜4:59 抱歉这么晚打扰您。
+ *   ko：5:00〜9:59 좋은 아침입니다.、10:00〜17:59 안녕하세요.、18:00〜20:59 수고 많으셨습니다.、21:00〜4:59 늦은 시간에 연락드려 죄송합니다.
  */
 export function greetingAt(nowMs, { timeZone = DEFAULT_TIME_ZONE, locale } = {}) {
   return messagesOf(locale).greeting(wallHour(nowMs, timeZone))
@@ -89,7 +90,7 @@ const optionsArg = (value) => (typeof value === 'string' ? { locale: value } : v
 /**
  * 署名（1 行）：`— <アプリ名> AI 秘書`。アプリ名が無ければ `— AI 秘書`。
  * AI 社員の呼び名（プロフィール、docs/AI_EMPLOYEE_PROFILE.md）があれば `— <呼び名>（<アプリ名> AI 秘書）`（AI であることは常に示す、D8）。
- * en：`— <name> AI assistant` / `— <nickname> (<name> AI assistant)`、zh：`— <名称> AI 助理` / `— <昵称>（<名称> AI 助理）`。
+ * en：`— <name> AI assistant` / `— <nickname> (<name> AI assistant)`、zh：`— <名称> AI 助理` / `— <昵称>（<名称> AI 助理）`、ko：`— <이름> AI 비서` / `— <호칭> (<이름> AI 비서)`。
  * @param options  { locale } か locale の文字列（既定 ja）
  */
 export const signatureOf = (appName, nickname, options) => {
@@ -122,7 +123,7 @@ export const askLine = (ask, { due, locale } = {}) => {
   return `${m.ask(due)}${String(ask || m.defaultAsk)}`
 }
 
-/** あいさつと続きの文を 1 行に（en は空白を挟む）。 */
+/** あいさつと続きの文を 1 行に（en / ko は空白を挟む）。 */
 export const greetAnd = (hello, text, locale) => (hello && text ? `${hello}${messagesOf(locale).space}${text}` : `${hello ?? ''}${text ?? ''}`)
 
 /**
@@ -134,7 +135,7 @@ export const greetAnd = (hello, text, locale) => (hello && text ? `${hello}${mes
  * @param input.due      目安・期限（例：本日中 / 期限 10/28 / 10/26 18:00 まで）。日付を作らない：params にあるものだけ
  * @param input.note     info の結びの一言（既定「ご対応は不要です。ご確認だけお願いします。」）
  * @param input.count    束ねた件数（2 以上なら「N 件まとめてお知らせします」）
- * @param input.locale   枠の言語（'ja' | 'en' | 'zh' か BCP 47。既定 ja）。timeZone はあいさつの時刻（既定 Asia/Tokyo）
+ * @param input.locale   枠の言語（'ja' | 'en' | 'zh' | 'ko' か BCP 47。既定 ja）。timeZone はあいさつの時刻（既定 Asia/Tokyo）
  * @returns {{ intent, label, title, text, body, url, lines, signature }}  title = ラベル付きの件名（カードの件名）、
  *   text = あいさつ〜署名、body = 文字だけで送るときの全文（件名・リンク・署名を含む）、
  *   lines = カードの本文の行（署名なし）、signature = 署名（カードでは footer。dsh-im は文字だけのプラットフォームでも

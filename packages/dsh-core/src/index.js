@@ -10,7 +10,7 @@
 //   apps       経路（appPath）・単一アプリケーション互換・送信ボットの選択（第 2 段階で移した events / notify / approvals / assistant）
 //   outbound   AI から IM へ出るものの決まり（グループ会話は既定で業務を扱わない・AI の自由文の事後の検査）
 //   secretary  IM の文面の枠（【ご報告】【対応のお願い】【至急】・時刻のあいさつ・署名「— <アプリ名> AI 秘書」）
-//   messages   枠の文言（ja / en / zh）と、言語・時間帯の決め方（manifest の system.locale / system.timezone。既定 ja・Asia/Tokyo）
+//   messages   枠の文言（ja / en / zh / ko）と、言語・時間帯の決め方（manifest の system.locale / system.timezone。既定 ja・Asia/Tokyo）
 //   persona    AI 社員のプロフィール → system prompt の節（固定の規則が先）・署名の呼び名。ai-profile：業務システムから取る保持者（etag）
 //   runtime    DSH(Cordis) 上のヘルパー
 //   plugin     この package 自体が DSH プラグイン `bridge-apps`（ctx.bridgeApps を提供）

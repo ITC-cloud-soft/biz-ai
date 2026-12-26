@@ -128,3 +128,121 @@ test('model reader: a page that comes back empty (the reasoning used up the limi
   assert.deepEqual(out, [{ page: 1, text: '小計 1,742' }])
   assert.deepEqual(requests.map((r) => r.maxTokens), [16000, 32768])
 })
+
+const later = () => new Promise((resolve) => setImmediate(resolve))
+const pagesOf = (n) => Array.from({ length: n }, (_, i) => ({ page: i + 1, mediaType: 'image/png', data: PNG }))
+const attachments = { saveImage: async (i) => ({ attachmentId: `sha256:${i.name}`.padEnd(71, '0'), mediaType: i.mediaType, bytes: i.data.length }) }
+const model = async () => ({ provider: 'deepseek', model: 'v4-flash' })
+
+/** One scripted answer per call: { text?, finish? } (the last one repeats). */
+const scripted = (answers, requests) => ({
+  async *stream(o) {
+    requests.push(o)
+    const a = answers[Math.min(requests.length, answers.length) - 1]
+    if (a.text) yield { type: 'text-delta', text: a.text }
+    yield { type: 'finish', reason: a.finish ?? { kind: 'stop' } }
+  },
+})
+const quiet = { debug() {}, warn() {} }
+
+test('model reader: a page cut off at the token limit is read again with a larger limit; cut again = an unread page, never half a page', async () => {
+  const cut = { text: '1 行目', finish: { kind: 'max-tokens' } }
+  let requests = []
+  const once = createModelReader({ llm: scripted([cut, { text: '1 行目\n2 行目' }], requests), attachments, model, logger: quiet })
+  assert.deepEqual(await once(cleanRead({ ...READ, pages: pagesOf(1) })), [{ page: 1, text: '1 行目\n2 行目' }])
+  assert.deepEqual(requests.map((r) => r.maxTokens), [16000, 32768])
+  requests = []
+  const twice = createModelReader({ llm: scripted([cut], requests), attachments, model, logger: quiet })
+  assert.deepEqual(await twice(cleanRead({ ...READ, pages: pagesOf(1) })), [{ page: 1, text: '' }])
+  assert.equal(requests.length, 2)
+})
+
+test('model reader: DSH reports a failed call as the last chunk (finish error / aborted), not as an exception: wait, read once more; half a page is not an answer', async () => {
+  const lost = { text: '1 行目', finish: { kind: 'error', failure: { code: 'STREAM_CLOSED', message: 'the stream ended' } } }
+  const waits = []
+  const wait = async (ms) => { waits.push(ms) }
+  const requests = []
+  const read = createModelReader({ llm: scripted([lost, { text: '全部' }], requests), attachments, model, wait, logger: quiet })
+  assert.deepEqual(await read(cleanRead({ ...READ, pages: pagesOf(1) })), [{ page: 1, text: '全部' }])
+  assert.deepEqual([requests.map((r) => r.maxTokens), waits], [[16000, 16000], [2000]])
+  // 混雑：プロバイダーの言う時間だけ待つ（上限 30 秒）。全部のページがだめなら model_failed
+  const busy = { finish: { kind: 'aborted', failure: { code: 'RATE_LIMITED', message: 'busy', status: 429, providerRetryAfterMs: 90_000 } } }
+  await assert.rejects(createModelReader({ llm: scripted([busy], []), attachments, model, wait, logger: quiet })(cleanRead({ ...READ, pages: pagesOf(2) })), (e) => e instanceof ReadError && e.code === 'model_failed')
+  assert.deepEqual(waits.slice(1), [30_000, 30_000])
+  // 1 ページだけだめなら、そのページだけ空
+  const onlySecond = { async *stream(o) { if (/ページ 2 /.test(o.messages[0].content[0].text)) { yield { type: 'text-delta', text: '途中' }; yield { type: 'finish', reason: lost.finish } } else { yield { type: 'text-delta', text: 'ok' }; yield { type: 'finish', reason: { kind: 'stop' } } } } }
+  assert.deepEqual(await createModelReader({ llm: onlySecond, attachments, model, wait, logger: quiet })(cleanRead({ ...READ, pages: pagesOf(3) })), [{ page: 1, text: 'ok' }, { page: 2, text: '' }, { page: 3, text: 'ok' }])
+  const noImages = { finish: { kind: 'error', failure: { code: 'BAD_REQUEST', message: 'this model does not support image input' } } }
+  await assert.rejects(createModelReader({ llm: scripted([noImages], []), attachments, model, wait, logger: quiet })(cleanRead({ ...READ, pages: pagesOf(1) })), (e) => e.code === 'images_not_supported')
+})
+
+test('model reader: low reasoning is asked for only when the model offers it; empty = the model default', async () => {
+  const asked = async (reasoning, options = {}) => {
+    const requests = []
+    const read = createModelReader({
+      llm: { resolveModelInfo: async () => ({ inputModalities: ['image'], ...(reasoning ? { reasoning } : {}) }), async *stream(o) { requests.push(o); yield { type: 'text-delta', text: 'x' } } },
+      attachments, model, ...options,
+    })
+    await read(cleanRead({ ...READ, pages: pagesOf(1) }))
+    return 'reasoningEffort' in requests[0] ? requests[0].reasoningEffort : 'none'
+  }
+  const efforts = { efforts: [{ id: 'off' }, { id: 'low' }, { id: 'high' }], defaultEffort: 'high' }
+  assert.equal(await asked(efforts), 'low')
+  assert.equal(await asked({ efforts: [{ id: 'high' }] }), 'none')
+  assert.equal(await asked(null), 'none')
+  assert.equal(await asked(efforts, { reasoningEffort: '' }), 'none')
+})
+
+test('model reader: at most pageConcurrency pages at once over all documents; the answers stay in page order; images are cleaned up only after the last document', async () => {
+  let running = 0
+  let most = 0
+  let cleanups = 0
+  const read = createModelReader({
+    llm: {
+      async *stream(o) {
+        running += 1
+        most = Math.max(most, running)
+        const page = Number(/ページ (\d+)/.exec(o.messages[0].content[0].text)[1])
+        for (let i = 0; i < 12 - page * 2; i += 1) await later() // 後のページほど先に終わる
+        yield { type: 'text-delta', text: `p${page}` }
+        running -= 1
+      },
+    },
+    attachments, model, pageConcurrency: 3,
+    cleanup: { orphan: async () => {}, run: () => { cleanups += 1; assert.equal(running, 0) } },
+  })
+  const [a, b] = await Promise.all([read(cleanRead({ ...READ, pages: pagesOf(5) })), read(cleanRead({ ...READ, pages: pagesOf(2) }))])
+  assert.deepEqual(a.map((p) => [p.page, p.text]), [[1, 'p1'], [2, 'p2'], [3, 'p3'], [4, 'p4'], [5, 'p5']])
+  assert.deepEqual(b.map((p) => p.text), ['p1', 'p2'])
+  assert.equal(most, 3)
+  assert.equal(cleanups, 1)
+})
+
+test('model reader: after a page fails, pages not started are not read; the next document still works', async () => {
+  let calls = 0
+  let broken = true
+  const read = createModelReader({
+    llm: { async *stream() { calls += 1; await later(); if (broken) throw new Error('boom'); yield { type: 'text-delta', text: 'ok' } } },
+    attachments, model, pageConcurrency: 2,
+  })
+  await assert.rejects(read(cleanRead({ ...READ, pages: pagesOf(6) })), (e) => e instanceof ReadError && e.code === 'model_failed')
+  assert.equal(calls, 2)
+  broken = false
+  assert.equal((await read(cleanRead({ ...READ, pages: pagesOf(6) }))).length, 6)
+})
+
+test('tick: the claimed documents are read at the same time, and one failure does not touch the other', async () => {
+  const OTHER = '22222222-2222-4333-8444-555555555555'
+  const { calls, registry } = fakeApp({ reads: [READ, { ...READ, id: OTHER }] })
+  let release
+  const both = new Promise((resolve) => { release = resolve })
+  let started = 0
+  const service = createReaderService({
+    registry, logger: { warn() {} },
+    read: async (r) => { started += 1; if (started === 2) release(); await both; if (r.id === ID) throw new ReadError('model_failed'); return r.pages.map((p) => ({ page: p.page, text: 'x' })) },
+  })
+  await service.tick()
+  const answers = Object.fromEntries(calls.filter((c) => c[0] === 'POST').map((c) => [c[1], c[2]]))
+  assert.deepEqual(answers[`/api/ai/document-reads/${ID}/result`], { error: 'model_failed' })
+  assert.equal(answers[`/api/ai/document-reads/${OTHER}/result`].pages.length, 2)
+})

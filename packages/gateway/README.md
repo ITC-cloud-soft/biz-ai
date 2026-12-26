@@ -127,7 +127,7 @@ await gateway.rpc('/assistant', 'message.send', { ticket, agent, text, attachmen
   (image `{ kind:'image', mediaType, data, name }`, document `{ kind:'document', name, kind2, text, truncated, pageImages? }`). Failures are `{ ok: false, error, status, details? }`
   (`attachmentErrorStatus`: `attachments_not_allowed` 403, `attachment_prepare_failed` (business system unreachable) 502, everything else 422).
 - File names and contents are never logged (`summary` has only counts, types and sizes). If the text is empty, `DEFAULT_ATTACHMENT_PROMPT` is used (bridge-assistant uses the same text).
-  For English or Chinese business systems use `attachmentPromptFor(manifest.system.locale)` (ja / en / zh in `ATTACHMENT_PROMPTS`; any other language gets en,
+  For English, Chinese or Korean business systems use `attachmentPromptFor(manifest.system.locale)` (ja / en / zh / ko in `ATTACHMENT_PROMPTS`; any other language gets en,
   and no locale gets ja). Even if message.send receives an empty text, bridge-assistant inserts the same text in that application's language.
 - Scanned PDFs (OCR): the document's `pageImages` returned by the business system (JPEG pages, up to `MAX_SCANNED_PAGES` = 10, only well-formed ones) are attached to the document attachment.
   `labels` gets `scannedPages` (the page count). When `imagesSupported === false`, the result is `images_not_supported` (`details.reason: 'scanned_pdf'`).

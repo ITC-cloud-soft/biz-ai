@@ -8,7 +8,7 @@
 // Everything Bridge v1 needs comes from @dsh-bridge/server-kit; this file holds what knows the business: its data, its
 // login and the hooks (who exists, who is told, who decides, what the AI may propose). The store is the kit's MEMORY store
 // and the data are plain maps: nothing to install, nothing survives a restart. One instance speaks one language
-// (locale en / ja / zh, src/messages.mjs): its manifest, approval card and replies.
+// (locale en / ja / zh / ko, src/messages.mjs): its manifest, approval card and replies.
 import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import {

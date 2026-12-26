@@ -29,7 +29,7 @@ export function switchLabel(app) {
  * 共用ボットの返事。文字列のもの（listTitle / listFooter / helpTitle / helpExample）は設定 switchMessages で上書きできる
  * （日本語の既定と同じ文は既定とみなす）。helpExample は使い方の「#アプリ名（例 …）」の例（既定はこのチャットの最初のアプリの切り替え名）。
  * linkKeyword は未連携の案内に使う連携キーワード（既定はその言語の語：連携 / link / 绑定）。
- * locale は返事の言語（ja / en / zh。そのアプリケーションの manifest の system.locale。既定 ja。文言は src/messages.js）。
+ * locale は返事の言語（ja / en / zh / ko。そのアプリケーションの manifest の system.locale。既定 ja。文言は src/messages.js）。
  */
 export function switchMessages(overrides = {}, { linkKeyword, locale } = {}) {
   const m = messagesFor(locale)
@@ -188,8 +188,8 @@ export function installAppSwitch({
       if (lead.startsWith('【') && !SECRETARY_LABEL_RE.test(lead)) return text
       const app = registry()?.get?.(source.applicationId)
       if (!app) return text
-      // en のアプリケーションは [Apps] [Help] [アプリ名] で始まる返事もそのまま（ラベル [FYI] … には付ける）
-      if (localeOf(app) === 'en' && /^\[[^\]\n]{1,40}\]/.test(lead) && !SECRETARY_LABEL_RE.test(lead)) return text
+      // en / ko のアプリケーションは [Apps] [Help] [アプリ名] で始まる返事もそのまま（ラベル [FYI] [알림] … には付ける）
+      if ((localeOf(app) === 'en' || localeOf(app) === 'ko') && /^\[[^\]\n]{1,40}\]/.test(lead) && !SECRETARY_LABEL_RE.test(lead)) return text
       const notice = appSwitch.takeNotice(source, app.id)
       return withAppPrefix(app, notice ? `${texts(app).switchedByReply(app, notice.reason)}\n${text}` : text)
     },

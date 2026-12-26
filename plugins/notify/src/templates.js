@@ -124,7 +124,7 @@ export function normalizeTemplateModule(mod) {
  * @param {number} input.count       束ねた件数
  * @param {object} input.params      最新のイベントの params / input.items 束のすべての params
  * @param {string} [input.nickname]   AI 社員の呼び名（署名。文面モジュールの render にも signature・nickname として渡す）
- * 文面モジュールの render には locale（ja / en / zh）・timeZone（manifest の system.locale / system.timezone）も渡す。
+ * 文面モジュールの render には locale（ja / en / zh / ko）・timeZone（manifest の system.locale / system.timezone）も渡す。
  * @returns {{ intent, label, title, text, body, url, lines, signature }}
  */
 export function renderNotification({ modules = [], manifest = null, template, type, count, params = {}, items, link, webUrl, appName, nickname, now = Date.now() }) {

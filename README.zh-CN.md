@@ -109,7 +109,7 @@ LangChain、Dify 这类工具帮你从零造一个 agent 和它的工具；Biz A
 ```sh
 git clone https://github.com/ITC-cloud-soft/biz-ai.git && cd biz-ai
 pnpm install
-pnpm demo:zh     # 先打印每一步的 PASS / FAIL，再打印整段对话（英文、日文：demo:en / demo:ja）
+pnpm demo:zh     # 先打印每一步的 PASS / FAIL，再打印整段对话（英文、日文、韩文：demo:en / demo:ja / demo:ko）
 ```
 
 输出（节选）：
@@ -322,7 +322,7 @@ AI 员工还拥有**公司设定的名字和性格**（昵称、语气、公司�
 | `plugins/superagent-source` | `@dsh-bridge/plugin-superagent-source` | `superagent-bridge-source`：为 DeepSeek 的 dsh-superagent 增加 `bridge` Source kind——Bridge v1 业务系统的事件像 GitHub、飞书一样唤醒主动式智能体；回复以提案写回，由人审核 |
 | `profile/` | `@dsh-bridge/profile` | DSH 产品 profile 模板、`install.mjs`、自动任务模板格式 |
 | `vendor/` | `@care/dsh-im`、`@care/dsh-auto-tasks`、`@care/dsh-proactive` | DSH IM / auto-tasks / proactive 插件的 fork（各自独立的 npm 配置，见各自的 `FORK.md`）。`@care/` 只是包名前缀（不在 npm 上，由 `install.mjs` 从本仓库安装）；dsh-im 的 fork 沿用原版的条目 id `xmanrui-dsh-im`，DSH 的 IM 画面才能照常使用 |
-| `examples/` | | `leave-requests`（最小的系统：一个文件、无需数据库）、`purchase-requests`（会自己开口的系统：等了 3 天的申请送到审批人的聊天里；en / ja / zh）、`equipment-inspection`（基于 server-kit 的示例业务系统）、`care-billing`（首个用户的 manifest） |
+| `examples/` | | `leave-requests`（最小的系统：一个文件、无需数据库）、`purchase-requests`（会自己开口的系统：等了 3 天的申请送到审批人的聊天里；en / ja / zh / ko）、`equipment-inspection`（基于 server-kit 的示例业务系统）、`care-billing`（首个用户的 manifest） |
 | `docs/` | | `GUIDELINE.md`、`ARCHITECTURE.md`、幻灯片 |
 
 ## 快速开始

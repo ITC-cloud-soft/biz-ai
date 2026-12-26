@@ -15,7 +15,7 @@
 // Pure except for the logger call in toolFailure.
 
 import { groupChatGuide } from './outbound.js'
-import { frameLocale } from './messages.js'
+import { frameLocale, messagesOf } from './messages.js'
 
 export const TOOL_ERROR_KINDS = Object.freeze(['forbidden', 'other_app', 'unlinked', 'no_sender', 'group', 'not_found', 'invalid', 'busy', 'unavailable', 'failed'])
 
@@ -56,6 +56,18 @@ export const TOOL_ERROR_MESSAGES = Object.freeze({
     busy: '业务系统繁忙，请稍后再试。',
     unavailable: '目前无法连接业务系统，请稍后再试。',
     failed: '业务系统未能处理此请求。如果持续出现，请联系管理员。',
+  }),
+  ko: Object.freeze({
+    forbidden: '이분의 권한으로는 이 정보를 볼 수 없습니다.',
+    forbiddenPropose: '이분의 권한으로는 이 제안을 할 수 없습니다.',
+    other_app: '이 대화에서는 해당 업무 시스템의 정보를 다룰 수 없습니다.',
+    unlinked: '채팅 계정이 아직 업무 시스템과 연동되지 않아 조회할 수 없습니다. 업무 시스템 웹에서 연동한 뒤 다시 문의해 주세요.',
+    no_sender: '이 대화에서는 업무 시스템의 정보를 다룰 수 없습니다. 연동된 채팅 계정이나 업무 시스템 웹에서 문의해 주세요.',
+    not_found: '해당하는 정보를 찾지 못했습니다.',
+    invalid: '이 내용은 업무 시스템에서 받아들여지지 않았습니다. 내용을 확인하신 뒤 다시 시도해 주세요.',
+    busy: '업무 시스템이 혼잡합니다. 잠시 후 다시 시도해 주세요.',
+    unavailable: '지금은 업무 시스템에 연결할 수 없어 조회할 수 없습니다. 잠시 후 다시 시도해 주세요.',
+    failed: '업무 시스템에서 처리하지 못했습니다. 계속 발생하면 관리자에게 알려 주세요.',
   }),
 })
 
@@ -103,7 +115,7 @@ export function toolErrorSentence(kind, { locale, access = 'read', hint } = {}) 
   const t = TOOL_ERROR_MESSAGES[lang]
   if (kind === 'group') return groupChatGuide(lang)
   const base = kind === 'forbidden' && access === 'propose' ? t.forbiddenPropose : t[kind] ?? t.failed
-  return hint ? `${base}${lang === 'en' ? ' ' : ''}${hint}` : base
+  return hint ? `${base}${messagesOf(lang).space}${hint}` : base
 }
 
 // the query string can carry what the person asked for (a name, …): kept out of the log line

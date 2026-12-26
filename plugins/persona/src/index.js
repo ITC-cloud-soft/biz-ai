@@ -130,7 +130,7 @@ export function apply(ctx, config = {}) {
   function render(app, agentId, asker = null) {
     let profile = null
     try { profile = app?.aiProfile?.() ?? null } catch { profile = null }
-    // 節の言語はそのアプリケーションの manifest の system.locale（ja / en / zh。manifest が無ければ日本語）
+    // 節の言語はそのアプリケーションの manifest の system.locale（ja / en / zh / ko。manifest が無ければ日本語）
     const persona = renderPersona({ profile, agentId, appName: app?.name ?? '', rules: withRules(), locale: localeOf(app) })
     // 返答の言語（en / zh / その他の言語の業務システムだけ。ja は preset の規則 6 のまま＝節は従来どおり）。preset の persona が日本語でも、
     // 業務システムの言語で答える（プロフィールが無くても出す）。最後に「この会話の相手」（分かるときだけ）

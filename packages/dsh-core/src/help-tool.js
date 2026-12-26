@@ -10,12 +10,12 @@ const WRITE_HINTS = Object.freeze(['url', 'urls', 'link', 'section', 'answer', '
 
 import { HELP_RULES, frameLocale } from './messages.js'
 
-/** The persona rules for how-to questions (Japanese; add them to the AI employee's persona). en / zh: HELP_RULES.en / .zh. */
+/** The persona rules for how-to questions (Japanese; add them to the AI employee's persona). en / zh / ko: HELP_RULES.en / .zh / .ko. */
 export const HELP_RULES_JA = HELP_RULES.ja
 export { HELP_RULES }
 /**
  * The persona rules with the tool name. `rules`: the rules text (default Japanese), or the language of the business system
- * ('ja' | 'en' | 'zh' or its manifest's locale such as 'en-US': the answer is framed in it, e.g. "[How to] <section title>").
+ * ('ja' | 'en' | 'zh' | 'ko' or its manifest's locale such as 'en-US': the answer is framed in it, e.g. "[How to] <section title>").
  */
 export const helpRules = (toolName, rules = HELP_RULES_JA) => {
   const text = String(rules)

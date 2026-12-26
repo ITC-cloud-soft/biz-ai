@@ -15,7 +15,7 @@
 |---|---|---|
 | `enabled` | `true` | 回答业务系统的调用 |
 | `intervalSeconds` | `10` | 询问的频率 |
-| `claimLimit` | `2` | 每个请求认领的调用数（1-4） |
+| `claimLimit` | `2` | 每个请求认领的调用数（1–8；业务系统一方可能限制得更低） |
 | `concurrency` | `2` | 同时进行的模型请求数（1-8） |
 
 inject：`llm`、`connection`、`typertGateway`。提供：`ctx.bridgeCompletions`（`tick()`、`stats()`）。

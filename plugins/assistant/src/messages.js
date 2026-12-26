@@ -1,5 +1,5 @@
-// The words of bridge-assistant that a person sees in the assistant panel of the business web app, in the three languages
-// of the framework (ja / en / zh): the default question for a message with files only, the errors of a turn, the default
+// The words of bridge-assistant that a person sees in the assistant panel of the business web app, in the four languages
+// of the framework (ja / en / zh / ko): the default question for a message with files only, the errors of a turn, the default
 // AI employee's name and description, and the DSH session title. The language is the business system's (its manifest's
 // system.locale, @dsh-bridge/dsh-core localeOf(app)); no manifest → ja. What only the model reads (the attachment and
 // context blocks of the prompt) stays as it is.
@@ -50,5 +50,20 @@ const zh = Object.freeze({
   emptyAnswer: '（回答没有正文）',
 })
 
-export const MESSAGES = Object.freeze({ ja, en, zh })
+const ko = Object.freeze({
+  attachmentText: '첨부한 자료에 대해 설명해 주세요.',
+  sessionTitle: 'AI 어시스턴트 ({application}, 직원 {user})',
+  agents: Object.freeze({ assistant: Object.freeze({ name: 'AI 어시스턴트', description: '업무 질문에 회원님의 권한 범위 안에서 답합니다. 확정이나 승인은 하지 않습니다.' }) }),
+  errors: Object.freeze({
+    noResponse: 'AI의 응답이 없었습니다. 다시 시도해 주세요.',
+    noImages: '이 AI 모델은 이미지를 읽을 수 없습니다. 이미지를 빼고 다시 보내 주세요.',
+    attachmentRefused: '첨부 파일을 AI에 전달하지 못했습니다(크기 또는 형식).',
+    sendFailed: 'AI에 보내지 못했습니다. 잠시 후 다시 시도해 주세요.',
+    stopped: '답변을 중지했습니다.',
+    aborted: 'AI 처리가 도중에 끝났습니다. 다시 시도해 주세요.',
+  }),
+  emptyAnswer: '(답변 본문이 없었습니다)',
+})
+
+export const MESSAGES = Object.freeze({ ja, en, zh, ko })
 export const messagesFor = (locale) => MESSAGES[frameLocale(locale)]

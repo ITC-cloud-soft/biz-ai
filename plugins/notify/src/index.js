@@ -730,9 +730,9 @@ export function createNotifier({
     // dsh-auto-tasks の既定の文面（絵文字と **タスク名**）ではなく summary を使う。summary が無ければ渡された文面
     const summary = typeof taskReport?.summary === 'string' && taskReport.summary.trim() ? taskReport.summary : withoutAutoTaskHeader(text)
     // タスク名の先頭の【アプリ名】は外す（共用ボットでは dsh-im の窓口が【アプリ名】を付ける）
-    // （英語のアプリケーションの接頭辞は「[App name] 」）
+    // （英語・韓国語のアプリケーションの接頭辞は「[App name] 」）
     const { locale, timeZone } = frameSettingsOf(app)
-    const fallbackTitle = String(task?.name ?? app.name).replace(locale === 'en' ? /^(?:【[^】]*】|\[[^\]]*\]\s*)/ : /^【[^】]*】/, '')
+    const fallbackTitle = String(task?.name ?? app.name).replace(locale === 'en' || locale === 'ko' ? /^(?:【[^】]*】|\[[^\]]*\]\s*)/ : /^【[^】]*】/, '')
     const opts = optionsFor(app.id)
     const signature = signatureOf(app.name, appNickname(app, undefined), { locale })
     const framed = opts.audienceText === 'template'

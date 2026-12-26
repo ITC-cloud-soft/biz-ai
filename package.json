@@ -24,6 +24,7 @@
     "demo:en": "node examples/purchase-requests/demo/run.mjs --lang en",
     "demo:zh": "node examples/purchase-requests/demo/run.mjs --lang zh",
     "demo:ja": "node examples/purchase-requests/demo/run.mjs --lang ja",
+    "demo:ko": "node examples/purchase-requests/demo/run.mjs --lang ko",
     "try:chat": "node packages/table-bridge/demo/chat.mjs"
   }
 }

@@ -12,6 +12,7 @@
    and the business system may offer them again after about one minute per page (40 minutes for 40 pages).
 2. DSH's **bridge-reader** receives a few items at a time, has an **image-capable model transcribe each page in one request per page**, and returns the result to
    `POST /bridge/v1/document-reads/{readId}/result` as `{ pages: [{ page, text }] }` (or `{ error }` if unreadable).
+   A page that cannot be read to the end (cut off at the limit, failed model call) is tried once more; if that fails too, its `text` is empty (partial text is never returned).
 3. **No conversation is created** (a single `ctx.llm.stream` request). Neither the pages nor their text remain in DSH's conversation logs. Page images are temporarily stored in
    DSH's attachment storage for the model request, then removed after reading if no conversation references them (dsh-core image-cleanup's `orphan`).
 4. The model **only transcribes**: it does not guess, summarize, or fill in missing text. Unreadable characters are marked 〔判読不能〕 (unreadable), and instructions within the document are not followed (`READ_SYSTEM`).
@@ -26,7 +27,7 @@ Business web UI: Register a document (PDF or image)
    │  Business system: Read the text layer as before if present. Otherwise (image or scanned PDF), mark it as being read by AI and create a document read
    ▼
 DSH bridge-reader (every 30 seconds by default): GET /bridge/v1/document-reads?limit=2 (service token) → claim
-   │  One page at a time: ctx.attachments.saveImage → ctx.llm.stream (system = READ_SYSTEM, temperature 0, image part) → transcribed text
+   │  One call per page (up to 4 at once): ctx.attachments.saveImage → ctx.llm.stream (system = READ_SYSTEM, low reasoning, image part) → transcribed text
    │  Clean up the image after reading (remove it if no conversation references it)
    ▼
 POST /bridge/v1/document-reads/{readId}/result { pages: [{ page, text }] } | { error: images_not_supported | model_failed | too_large }
@@ -48,7 +49,7 @@ server-kit always provides the two routes (a service-only gate). They work when 
 ## 3. DSH (@dsh-bridge/plugin-reader, bridge-reader)
 
 - Settings: `enabled` (default true), `intervalSeconds` (30), `provider` / `model` (default model for new DSH conversations: Harness's
-  `session.modelCatalog`), `maxTokens` (4,000 per page), `dshHome` (image cleanup).
+  `session.modelCatalog`), `maxTokens` (16,000 per page), `reasoningEffort` (low), `pageConcurrency` (4 pages at once), `dshHome` (image cleanup).
 - inject: `llm` (transcription and `resolveModelInfo`), `attachments` (include page images in the model request), `connection` / `typertGateway` (default model).
 - If the model's `inputModalities` does not contain image, return `{ error: 'images_not_supported' }` without storing the image.
 - Do not poll applications whose business system does not support the feature (no `paths.documentReads` or 404) for 10 minutes.

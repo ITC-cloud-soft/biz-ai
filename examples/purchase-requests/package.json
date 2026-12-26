@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "license": "Apache-2.0",
-  "description": "A business system that speaks first, on @dsh-bridge/server-kit (purchase requests, memory store, en / ja / zh); passes the Bridge v1 conformance suite",
+  "description": "A business system that speaks first, on @dsh-bridge/server-kit (purchase requests, memory store, en / ja / zh / ko); passes the Bridge v1 conformance suite",
   "type": "module",
   "engines": {
     "node": ">=22.19"

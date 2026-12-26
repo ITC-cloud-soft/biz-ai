@@ -1,5 +1,5 @@
 // The AI employee's profile page preview in the business system's language: the same text as @dsh-bridge/dsh-core
-// renderPersona / signatureOf with the manifest's system.locale (ja default, en, zh, any other language → en). Fictional data.
+// renderPersona / signatureOf with the manifest's system.locale (ja default, en, zh, ko, any other language → en). Fictional data.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { PERSONA_MESSAGES, nicknameOf, renderPersona, signatureOf } from '@dsh-bridge/dsh-core'
@@ -34,7 +34,8 @@ test('previewLocale and the fixed rules', () => {
   assert.equal(previewLocale(), 'ja')
   assert.equal(previewLocale('en-GB'), 'en')
   assert.equal(previewLocale('zh-Hans'), 'zh')
-  assert.equal(previewLocale('ko'), 'en')
+  assert.equal(previewLocale('ko'), 'ko')
+  assert.equal(previewLocale('fr'), 'en')
   assert.deepEqual([...FIXED_RULES_PREVIEW], [...PERSONA_MESSAGES.ja.rules])
   assert.equal(signaturePreview('Purchase Requests', 'Sakura', 'en-US'), '— Sakura (Purchase Requests AI assistant)')
   assert.match(personaPreview({ profile: { nickname: '小樱' }, appName: '采购申请', locale: 'zh-CN' }), /^## 必须遵守的规则/)

@@ -1,4 +1,4 @@
-// The IM frame in ja / en / zh: the language and the time zone come from the business system's manifest
+// The IM frame in ja / en / zh / ko: the language and the time zone come from the business system's manifest
 // (system.locale / system.timezone); without one the frame stays Japanese in Japan time. Data are fictional.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -12,7 +12,9 @@ const at = (iso) => Date.parse(iso)
 const app = (locale, timezone, name = 'Purchase Requests') => ({ id: 'purchase-requests', name, manifest: () => ({ system: { id: 'purchase-requests', name, locale, timezone } }) })
 
 test('frameLocale / frameSettingsOf: the manifest decides; none → ja / Asia/Tokyo; unknown language → en', () => {
-  assert.deepEqual(FRAME_LOCALES, ['ja', 'en', 'zh'])
+  assert.deepEqual(FRAME_LOCALES, ['ja', 'en', 'zh', 'ko'])
+  assert.equal(frameLocale('ko-KR'), 'ko')
+  assert.equal(frameLocale('ko'), 'ko')
   assert.equal(frameLocale('ja-JP'), 'ja')
   assert.equal(frameLocale('en-US'), 'en')
   assert.equal(frameLocale('en_GB'), 'en')
@@ -75,6 +77,31 @@ test('frameMessage in Chinese: 【请处理】, 您好, ▶ 需要您做的, 点
   assert.equal(info.lines.at(-1), '无需处理，请知悉。')
   assert.deepEqual(intentLabels('zh'), { info: '【通知】', action: '【请处理】', urgent: '【紧急】', approval: '【请审批】', consult: '【请商议】' })
   assert.deepEqual(intentLabels('en'), { info: '[FYI]', action: '[Action needed]', urgent: '[Urgent]', approval: '[For your approval]', consult: '[Your input needed]' })
+})
+
+test('frameMessage in Korean: [승인 요청], greeting in Asia/Seoul, ▶ 부탁드릴 일, link lead and — <이름> AI 비서', () => {
+  const m = frameMessage({
+    intent: 'approval', title: '구매 신청', lead: 'PR-1042 건이 3일째 결정을 기다리고 있습니다.', ask: '승인 또는 반려를 선택해 주세요.', due: '오늘',
+    url: 'https://app.example.test/x', now: at('2026-11-28T03:00:00Z'), timeZone: 'Asia/Seoul', locale: 'ko-KR', signature: signatureOf('구매 신청', '하나', 'ko'),
+  })
+  assert.equal(m.title, '[승인 요청] 구매 신청')
+  assert.equal(m.body, [
+    '[승인 요청] 구매 신청',
+    '안녕하세요. PR-1042 건이 3일째 결정을 기다리고 있습니다.',
+    '▶ 부탁드릴 일 (오늘): 승인 또는 반려를 선택해 주세요.',
+    '여기에서 열 수 있습니다: https://app.example.test/x',
+    '— 하나 (구매 신청 AI 비서)',
+  ].join('\n'))
+  const info = frameMessage({ intent: 'info', title: '결과', lead: '승인되었습니다.', count: 2, now: at('2026-11-27T22:00:00Z'), timeZone: 'Asia/Seoul', locale: 'ko' })
+  assert.equal(info.title, '[알림] 결과')
+  assert.deepEqual(info.lines, ['좋은 아침입니다. 2건을 한꺼번에 알려 드립니다.', '승인되었습니다.', '처리하실 일은 없습니다. 확인만 부탁드립니다.'])
+  assert.equal(info.signature, '— AI 비서')
+  assert.deepEqual(intentLabels('ko'), { info: '[알림]', action: '[처리 요청]', urgent: '[긴급]', approval: '[승인 요청]', consult: '[의견 요청]' })
+  assert.equal(intentOfHead('[승인 요청] PR-1'), 'approval')
+  assert.ok(SECRETARY_LABEL_RE.test('[정기 보고] 11/28 09:00'))
+  assert.ok(!SECRETARY_LABEL_RE.test('[구매 신청] x'))
+  assert.equal(greetingAt(at('2026-11-28T10:00:00Z'), { timeZone: 'Asia/Seoul', locale: 'ko' }), '수고 많으셨습니다.') // 19:00 KST
+  assert.equal(greetingAt(at('2026-11-28T13:00:00Z'), { timeZone: 'Asia/Seoul', locale: 'ko' }), '늦은 시간에 연락드려 죄송합니다.') // 22:00 KST
 })
 
 test('Japanese stays the default and byte-for-byte the same (no locale, no time zone)', () => {
@@ -191,7 +218,7 @@ test('persona, signature, help rules, link guard and group chat guide follow the
   assert.equal(noticeCard({ title: 't', lines: ['a'], signature: 's', url: 'https://x.test', intent: 'action' }, { locale: 'zh' }).link.label, '打开业务系统处理')
 })
 
-test('replyLanguageOf: en / zh / other languages name the reply language; ja and no locale add nothing', async () => {
+test('replyLanguageOf: en / zh / ko / other languages name the reply language; ja and no locale add nothing', async () => {
   const { replyLanguageOf, PERSONA_MESSAGES } = await import('../src/index.js')
   assert.equal(replyLanguageOf(), '')
   assert.equal(replyLanguageOf('ja-JP'), '')
@@ -200,6 +227,7 @@ test('replyLanguageOf: en / zh / other languages name the reply language; ja and
   assert.equal(replyLanguageOf(app('en-US', 'UTC')), PERSONA_MESSAGES.en.replyLanguage(null))
   assert.match(replyLanguageOf('en'), /^## Reply language\n- Reply in English, briefly\./)
   assert.match(replyLanguageOf({ system: { locale: 'zh-CN' } }), /^## 回复的语言\n- 用简体中文简洁地回复。/)
-  assert.match(replyLanguageOf('ko-KR'), /^## Reply language\n- Reply in the language of the business system \(ko-KR\), briefly\./)
+  assert.match(replyLanguageOf('ko-KR'), /^## 답변 언어\n- 한국어로 간결하게 답변합니다\./)
+  assert.match(replyLanguageOf('fr-FR'), /^## Reply language\n- Reply in the language of the business system \(fr-FR\), briefly\./)
   assert.match(PERSONA_MESSAGES.ja.replyLanguage(), /^## 返答の言語\n- 日本語で/)
 })

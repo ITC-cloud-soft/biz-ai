@@ -20,7 +20,7 @@ export const Config = z
   ? z.object({
       enabled: z.boolean().default(true).description('業務システムが置いたモデルの呼び出しに答える'),
       intervalSeconds: z.natural().default(COMPLETION_DEFAULTS.intervalSeconds).description('業務システムに呼び出しを聞きに行く間隔（秒）'),
-      claimLimit: z.natural().default(COMPLETION_DEFAULTS.claimLimit).description('1 回に受け取る呼び出しの数（1〜4）'),
+      claimLimit: z.natural().default(COMPLETION_DEFAULTS.claimLimit).description('1 回に受け取る呼び出しの数（1〜8）'),
       concurrency: z.natural().default(COMPLETION_DEFAULTS.concurrency).description('同時にモデルに頼む数（1〜8）'),
       apiUrl: z.string().description('業務 API の URL（bridge-apps のレジストリが無いときだけ使う。Bridge v1 の経路）'),
       serviceToken: z.string().role('secret').description('業務 API のサービストークン（レジストリが無いとき）'),
@@ -76,7 +76,7 @@ export function apply(ctx, config = {}) {
     enabled: () => cfg(config, 'enabled', true) !== false,
     logger,
     limits: {
-      claimLimit: Math.min(4, Math.max(1, Number(cfg(config, 'claimLimit', COMPLETION_DEFAULTS.claimLimit)) || COMPLETION_DEFAULTS.claimLimit)),
+      claimLimit: Math.min(8, Math.max(1, Number(cfg(config, 'claimLimit', COMPLETION_DEFAULTS.claimLimit)) || COMPLETION_DEFAULTS.claimLimit)),
       concurrency: Math.min(8, Math.max(1, Number(cfg(config, 'concurrency', COMPLETION_DEFAULTS.concurrency)) || COMPLETION_DEFAULTS.concurrency)),
     },
   })

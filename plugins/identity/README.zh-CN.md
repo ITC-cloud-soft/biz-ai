@@ -69,7 +69,7 @@
 ## 扩展点
 - 文案：`messages` / `unlinkedReply`（插件）以及 registry 的 `applications[].messages`（按应用）。
 - 用词：`linkKeywords`、`switchWords`。日语默认值保持不变。`linkKeywords` 保持默认时，連携 / link / 绑定 任一词都可以绑定，提示使用应用语言的用词。
-- 语言：回复、提示、【ご案内】框、链接检查的替换文字、切换的回复，都按应用 manifest 的 `system.locale`（ja / en / zh，`src/messages.js`）。`messages` 的覆盖如果与日语默认文字相同，则视为默认（使用该语言的文字）。
+- 语言：回复、提示、【ご案内】框、链接检查的替换文字、切换的回复，都按应用 manifest 的 `system.locale`（ja / en / zh / ko，`src/messages.js`）。`messages` 的覆盖如果与日语默认文字相同，则视为默认（使用该语言的文字）。
 - 组件：包入口 export 了 `createIdentityService` / `createRateLimiter` / `linkPattern`，`src/app-switch.js` export 了 `installAppSwitch` / `createSwitchParser`（无需 ctx 即可使用）。
 
 ## 测试

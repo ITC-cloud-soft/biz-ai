@@ -3,8 +3,8 @@
 // profile (profile/template made into a product profile) + the framework plugins on a real DeepSeek Harness (DSH), with
 // the scripted model and the mock LINE of @dsh-bridge/testing. Nothing real: fictional data, test secrets per run.
 //
-//   node examples/purchase-requests/demo/run.mjs [--lang en|ja|zh|all] [--keep] [--reuse-home] [--update-view]
-//   pnpm demo:en | pnpm demo:zh | pnpm demo:ja      (the root package's shortcuts for one language)
+//   node examples/purchase-requests/demo/run.mjs [--lang en|ja|zh|ko|all] [--keep] [--reuse-home] [--update-view]
+//   pnpm demo:en | pnpm demo:zh | pnpm demo:ja | pnpm demo:ko   (the root package's shortcuts for one language)
 //
 // Three moments, each checked (PASS / FAIL) and printed as a chat story (what the people did and what DSH sent them through
 // the mock LINE API, as it was sent; no ids, tokens, hosts or ports). The transcript is written to demo/.work/transcript.<lang>.json;
@@ -49,8 +49,8 @@ const KEEP = argv.includes('--keep')
 const REUSE_HOME = argv.includes('--reuse-home')
 const UPDATE_VIEW = argv.includes('--update-view')
 const langArg = argv.includes('--lang') ? argv[argv.indexOf('--lang') + 1] : 'all'
-const LANGS = langArg === 'all' ? ['en', 'ja', 'zh'] : [langArg]
-if (!LANGS.every((l) => SCRIPTS[l])) { console.error(`--lang must be en, ja, zh or all (got ${langArg})`); process.exit(2) }
+const LANGS = langArg === 'all' ? ['en', 'ja', 'zh', 'ko'] : [langArg]
+if (!LANGS.every((l) => SCRIPTS[l])) { console.error(`--lang must be en, ja, zh, ko or all (got ${langArg})`); process.exit(2) }
 
 const PORTS = { app: 19761, dsh: 3261, llm: 3262, line: 3263, gateway: 3264 }
 for (const part of String(process.env.PURCHASE_DEMO_PORTS ?? '').split(',').filter(Boolean)) {
@@ -206,6 +206,16 @@ const STORY = {
       refused: (f) => `その社員本人の委任で読む：${f.reads.join('、')} → その人には見えない`,
     },
   },
+  ko: {
+    title: '대화', tz: (z) => `인사와 날짜는 시스템의 시간대 ${z} 기준`, business: '업무 시스템', system: '시스템', updated: '카드 갱신', tap: (l) => `[${l}] 탭`,
+    who: { approver: '승인자', requester: '신청자', other: '다른 직원' },
+    note: {
+      waited: (f) => `${f.requestNo} 건이 ${f.days}일째 멈춰 있음`,
+      recorded: (f) => `기록: ${f.requestNo} ${f.status} (채널 ${f.channel})`,
+      'own-rights': (f) => `신청자 본인의 위임으로 읽음: ${f.reads.join(', ')}`,
+      refused: (f) => `그 직원 본인의 위임으로 읽음: ${f.reads.join(', ')} → 그 사람에게는 보이지 않음`,
+    },
+  },
 }
 function printStory(transcript) {
   const L = STORY[transcript.lang] ?? STORY.en
@@ -348,12 +358,12 @@ async function runLanguage(lang) {
     const webhook = lineWebhookSender({ url: `${GATEWAY}/dsh-hooks/line`, channelSecret: SECRETS.lineSecret, botUserId: LINE_BOT })
     const toUser = (event, userId) => (e) => (e.kind === 'reply' && e.replyToken === event.replyToken) || (e.kind === 'push' && e.to === userId)
 
-    // everyone links their own chat (setup, not part of the story): a link code from the business web, then "link 123456" (連携 / 绑定)
+    // everyone links their own chat (setup, not part of the story): a link code from the business web, then "link 123456" (連携 / 绑定 / 연동)
     for (const who of ['approver', 'otherApprover', 'requester', 'other']) {
       const r = await fetch(`${APP}/bridge/v1/me/link-codes`, { method: 'POST', headers: { cookie: cookies[who] } })
       const { code } = await r.json()
       const at = Date.now()
-      const sent = await webhook.text(LINE[who], `${{ en: 'link', ja: '連携', zh: '绑定' }[lang]} ${code}`)
+      const sent = await webhook.text(LINE[who], `${{ en: 'link', ja: '連携', zh: '绑定', ko: '연동' }[lang]} ${code}`)
       if (!(await line.waitForMessage(toUser(sent.event, LINE[who]), { since: at, timeoutMs: 30_000 }))) throw new Error(`linking ${who}: no answer`)
     }
     await sleep(1500)

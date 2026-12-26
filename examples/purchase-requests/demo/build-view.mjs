@@ -8,7 +8,7 @@
 // framework frames every message in the instance's language (its manifest's system.locale), so the labels, greetings,
 // link labels and signatures are shown exactly as they were sent.
 //
-//   node examples/purchase-requests/demo/build-view.mjs [--lang en|ja|zh|all]
+//   node examples/purchase-requests/demo/build-view.mjs [--lang en|ja|zh|ko|all]
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -17,7 +17,7 @@ const here = dirname(fileURLToPath(import.meta.url))
 const VIEW = resolve(here, '..', 'demo-view')
 const argv = process.argv.slice(2)
 const langArg = argv.includes('--lang') ? argv[argv.indexOf('--lang') + 1] : 'all'
-const LANGS = langArg === 'all' ? ['en', 'ja', 'zh'] : [langArg]
+const LANGS = langArg === 'all' ? ['en', 'ja', 'zh', 'ko'] : [langArg]
 
 // the page's own words (not part of the conversation)
 const UI = {
@@ -59,6 +59,19 @@ const UI = {
       refused: (f) => `${f.reads.join(', ')} · 以另一位员工的权限`,
     },
     tapped: '点击', approved: '已批准', foot: '真实运行：框架 + DSH · 脚本模型 · 模拟聊天 · 虚构数据',
+  },
+  ko: {
+    htmlLang: 'ko', headline: '업무 시스템이 먼저 말을 겁니다.',
+    steps: ['3일 기다린 신청: 담당 승인자에게만 알림', '한 번의 탭으로 기록, 신청자에게도 알림', '"제 신청은요?" 묻는 사람의 권한으로 답변'],
+    chats: { approver: '승인자', requester: '신청자', other: '다른 직원' }, chatSub: (name) => `${name} AI와의 채팅`,
+    system: (name) => `${name} (업무 시스템)`,
+    notes: {
+      waited: (f) => `${f.requestNo} ${f.days}일째 대기 → 승인자에게만 알림`,
+      recorded: (f) => `${f.requestNo} → ${f.status === 'approved' ? '승인' : f.status} (채팅에서) · 신청자에게 알림`,
+      'own-rights': (f) => `${f.reads.join(', ')} · 신청자의 권한으로`,
+      refused: (f) => `${f.reads.join(', ')} · 다른 직원의 권한으로`,
+    },
+    tapped: '탭', approved: '승인됨', foot: '실제 실행: 프레임워크 + DSH · 스크립트 모델 · 모의 채팅 · 가상 데이터',
   },
 }
 
@@ -135,6 +148,8 @@ function page(lang, tr) {
   :root { --ink: #0f1b2d; --muted: #5b6677; --line: #d9dee6; --chat: #eef1f5; --me: #d7f5dc; --ok: #1f8f4e; --no: #c2412d; --accent: #2f6fde; }
   * { box-sizing: border-box; }
   :root { --ui: "Segoe UI", system-ui, -apple-system, "Yu Gothic UI", "Meiryo UI", "Hiragino Sans", "Microsoft YaHei UI", "PingFang SC", sans-serif; }
+  :root:lang(ko) { --ui: "Segoe UI", system-ui, -apple-system, "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR", sans-serif; }
+  :root:lang(ko) body { word-break: keep-all; }
   :root:lang(zh-CN) { --ui: "Segoe UI", system-ui, -apple-system, "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", sans-serif; }
   html, body { margin: 0; background: #ffffff; font-family: var(--ui); color: var(--ink); }
   #stage { position: relative; width: 800px; height: 520px; overflow: hidden; background: #f6f7f9; margin: 0 auto; }

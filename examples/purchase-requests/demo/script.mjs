@@ -48,6 +48,21 @@ export const SCRIPTS = {
     refuse: (no) => `以你的权限看不到 ${no}（你只能查看自己的申请）。请向申请人或其审批人确认。`,
     failed: (detail) => `无法读取采购申请（${detail}）。`,
   },
+  ko: {
+    item: '노트북 거치대',
+    otherItem: '화이트보드 마커',
+    mine: '제 신청은 어떻게 됐나요?',
+    other: (no) => `${no} 건은 어떻게 됐나요?`,
+    isMine: (text) => /제 신청/.test(text),
+    title: '구매 신청 확인',
+    answer: (r, m, today) => `회원님의 권한으로 구매 신청을 확인했습니다. ${r.no} 건(${m.item(r.item, r.quantity)}, ${m.amount(r.amount)})은 `
+      + `${r.decidedOn ? (r.decidedOn === today ? '오늘 ' : `${r.decidedOn}에 `) : ''}`
+      + `${{ pending: '결정을 기다리고 있습니다', approved: '승인되었습니다', rejected: '반려되었습니다', cancelled: '취소되었습니다' }[r.status]}.`
+      + `${r.status === 'approved' ? ' 더 처리하실 일은 없습니다.' : ''}`,
+    none: '회원님의 구매 신청을 찾지 못했습니다.',
+    refuse: (no) => `${no} 건은 회원님의 권한으로는 볼 수 없습니다(본인의 신청만 볼 수 있습니다). 신청자나 승인자에게 확인해 주세요.`,
+    failed: (detail) => `구매 신청을 읽지 못했습니다(${detail}).`,
+  },
 }
 
 export const requestNoIn = (text) => PR.exec(String(text ?? ''))?.[0] ?? null

@@ -74,11 +74,11 @@ test('en: the reply-language section follows the persona section', async () => {
   assert.match(en, /## Reply language\n- Reply in English, briefly\./)
 })
 
-test('zh / other languages: the section is there even without an AI profile', async () => {
+test('zh / ko: the section is there even without an AI profile', async () => {
   const prompt = await setup()
   assert.equal(prompt('s-zh', 'BZ'), '## 回复的语言\n- 用简体中文简洁地回复。对方用其他语言跟你说话时，用对方的语言回复。')
   assert.equal(prompt('s-ko', 'BK'), replyLanguageOf('ko-KR'))
-  assert.match(prompt('s-ko', 'BK'), /in the language of the business system \(ko-KR\)/)
+  assert.equal(prompt('s-ko', 'BK'), '## 답변 언어\n- 한국어로 간결하게 답변합니다. 상대가 다른 언어로 말을 걸면 그 언어로 답변합니다.')
 })
 
 test('ja and no manifest: nothing is added (the preset\'s own rule says Japanese)', async () => {

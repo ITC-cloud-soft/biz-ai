@@ -3,11 +3,11 @@
 // 固定の規則（FIXED_RULES）が先、プロフィールは後ろの「人物の設定」。プロフィールは規則・権限・ツールを変えられない：
 // 節の頭に「上の規則と食い違うときは規則に従う」と書く。AI であることは隠さない（D8）。プロフィールの検査（保存前）は
 // @dsh-bridge/protocol の validateAiProfile（業務システム側）。ここは表示だけで、届いた値をもう一度 1 行・長さで切る（念のための網）。
-// 節の言語は業務システムの manifest の system.locale（ja / en / zh。既定 ja）。文言は messages.js の PERSONA_MESSAGES。
+// 節の言語は業務システムの manifest の system.locale（ja / en / zh / ko。既定 ja）。文言は messages.js の PERSONA_MESSAGES。
 import { signatureOf } from './secretary.js'
 import { PERSONA_MESSAGES, frameLocale, localeOf } from './messages.js'
 
-/** すべての AI 社員に共通の規則（profile の雛形の persona と同じ趣旨。アプリの preset の文が先に来る場合も重ねて書く）。日本語（en / zh は PERSONA_MESSAGES）。 */
+/** すべての AI 社員に共通の規則（profile の雛形の persona と同じ趣旨。アプリの preset の文が先に来る場合も重ねて書く）。日本語（en / zh / ko は PERSONA_MESSAGES）。 */
 export const FIXED_RULES = PERSONA_MESSAGES.ja.rules
 
 export const TONE_TEXT = PERSONA_MESSAGES.ja.tones
@@ -54,7 +54,7 @@ export function appNickname(app, agentId) {
  * @param {string} [args.agentId]      DSH の preset の id（agents の上書き）
  * @param {string} [args.appName]      アプリケーションの表示名（署名と「〇〇の AI 社員」）
  * @param {boolean} [args.rules]       固定の規則も書く（既定 true）
- * @param {string} [args.locale]       節の言語（ja / en / zh か BCP 47。業務システムの manifest の system.locale。既定 ja）
+ * @param {string} [args.locale]       節の言語（ja / en / zh / ko か BCP 47。業務システムの manifest の system.locale。既定 ja）
  */
 export function renderPersona({ profile, agentId, appName = '', rules = true, locale } = {}) {
   const t = PERSONA_MESSAGES[frameLocale(locale)]

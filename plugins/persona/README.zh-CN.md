@@ -25,7 +25,7 @@ bridge-apps（dsh-core）：每个应用一个持有者。启动时及每 60 秒
    `## Reply language` / `## 回复的语言`（即使没有资料也会追加）。即使 preset 的 persona 是日语，也用业务系统的语言回答。
    ja（以及没有 manifest 时）不追加任何内容，即保持原有行为（preset 的规则 6：“未指定时用日语”）。
 
-上面列出的是日语标题；第 1–3 节会以 manifest 的 `system.locale`（ja / en / zh，默认 ja）对应的语言输出。
+上面列出的是日语标题；第 1–3 节会以 manifest 的 `system.locale`（ja / en / zh / ko，默认 ja）对应的语言输出。
 
 没有称呼时（未设置资料、该业务系统没有此功能即 404、或 `paths.aiProfile` 为空），这一节为空。资料只是文字，不能改变规则、权限或工具
 （试图解除规则的措辞和个人信息，会在业务系统保存时被拒绝（D4）；DSH 的持有者也不会使用无法通过同样检查的值）。

@@ -11,7 +11,7 @@ import { FRAME_MESSAGES, messagesOf } from './messages.js'
 
 /** グループ会話の既定の案内（Bizアシスタント共通。アプリケーションの messages.groupChat で上書き）。日本語。 */
 export const GROUP_CHAT_GUIDE = FRAME_MESSAGES.ja.groupChat
-/** その言語のグループ会話の既定の案内（ja / en / zh。業務システムの manifest の system.locale）。 */
+/** その言語のグループ会話の既定の案内（ja / en / zh / ko。業務システムの manifest の system.locale）。 */
 export const groupChatGuide = (locale) => messagesOf(locale).groupChat
 export const GROUP_CHAT_POLICIES = Object.freeze(['deny', 'allow'])
 

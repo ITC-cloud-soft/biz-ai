@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Starts purchase-requests with fictional seed data (memory store: everything is gone after a restart).
 //
-//   PURCHASE_PORT (19760) · PURCHASE_HOST (127.0.0.1) · PURCHASE_LOCALE (en | ja | zh, default en)
+//   PURCHASE_PORT (19760) · PURCHASE_HOST (127.0.0.1) · PURCHASE_LOCALE (en | ja | zh | ko, default en)
 //   PURCHASE_SERVICE_TOKEN / PURCHASE_BFF_SECRET (dev values unless NODE_ENV=production)
 //   PURCHASE_SEED_PASSWORD (dev default: purchase-dev) — the password of the fictional employees
 import { randomBytes } from 'node:crypto'
