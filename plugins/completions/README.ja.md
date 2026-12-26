@@ -1,36 +1,21 @@
-# @dsh-bridge/plugin-completions (DSH plugin `bridge-completions`)
+# @dsh-bridge/plugin-completions (bridge-completions)
 
 [English](README.md) · **日本語** · [简体中文](README.zh-CN.md)
 
-**シェル補完**のための DSH プラグインです。`dsh` CLI のインストールは不要です。`dsh` の実行ファイルが、どのシェルで使う場合でも、補完スクリプトと動的な候補を提供します。
+業務システムが依頼する**単発のモデル呼び出し**に応答する DSH プラグインです（docs/LLM_COMPLETIONS.en.md）。業務システムは DSH に到達できないため、呼び出し（system、prompt、maxTokens、任意のフォールバックモデル）を `GET /bridge/v1/llm-completions` に置きます（サービストークン、任意機能）。
 
-## `dsh completions`
+- 各呼び出しは、temperature 0 で **DSH のデフォルトモデル**（`session.modelCatalog`）を使う 1 件の `ctx.llm.stream` リクエストです。テキストは `{ text, model, usedFallback }` として `POST /bridge/v1/llm-completions/{id}/result` に返されます。
+- **フォールバック**：デフォルトモデルが失敗し（到達不能、5xx、空の応答、タイムアウト）、呼び出しが `fallback: { provider, model }` を指定している場合、フォールバックがもう一度応答します（`usedFallback: true`）。`refused` / `too_long` は再試行されません。それ以外の場合は `{ error }` です。
+- **会話は作成されません**。プロンプトと応答がログに記録されることはありません（件数とエラーコードのみ）。プロンプトに個人データを含めないことは業務システム側の約束です。
+- アプリケーションごと：bridge-apps のエントリに `paths.llmCompletions` / `paths.llmCompletionResult` があるアプリのみです。404 を返したアプリには 10 分間再度問い合わせません。
 
-```text
-dsh completions <bash|zsh|fish|powershell>  # 補完スクリプトを表示
-```
+## 設定
 
-```bash
-# bash: ~/.bashrc に追記
-eval "$(dsh completions bash)"
-```
+| キー | デフォルト | 説明 |
+|---|---|---|
+| `enabled` | `true` | 業務システムの呼び出しに応答する |
+| `intervalSeconds` | `10` | 問い合わせの間隔 |
+| `claimLimit` | `2` | 1 リクエストで引き受ける呼び出し数（1-4） |
+| `concurrency` | `2` | 同時に行うモデルリクエスト数（1-8） |
 
-```zsh
-# zsh: ~/.zshrc に追記
-eval "$(dsh completions zsh)"
-```
-
-```fish
-# fish: ~/.config/fish/config.fish に追記
-dsh completions fish | source
-```
-
-```powershell
-# PowerShell: $PROFILE に追記
-dsh completions powershell | Out-String | Invoke-Expression
-```
-
-補完の対象は、コマンド、フラグ、プラグイン名、プロファイル名、セッション ID、MCP サーバー名、スキル名です。
-
-- **遅延しない**ようにしています。補完をトリガーするたびに `dsh` の実行ファイルを起動すると遅くなるため、候補はキャッシュから提供されます。キャッシュは、プラグインがインストールされたとき、プロファイルが作成されたとき、セッションが作成されたときに更新されます。
-- **安全**です。補完によってコマンドが実行されることはありません。プラグインのコードは読み込まれず、候補はキャッシュされた名前だけです。
+inject: `llm`、`connection`、`typertGateway`。提供：`ctx.bridgeCompletions`（`tick()`、`stats()`）。
