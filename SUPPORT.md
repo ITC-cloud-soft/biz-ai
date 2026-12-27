@@ -12,9 +12,9 @@ Start with the README and the documentation in `docs/`. If you still need help, 
 - the smallest steps that reproduce the problem;
 - relevant logs with tokens, credentials, and personal data removed.
 
-## Bug reports and feature requests
+## Bug reports and ideas
 
-Open an issue using the matching issue form. Search existing issues first, and add your details to an existing report when the problem is the same.
+Open an issue using the matching issue form (a bug, or help connecting your own system). Search existing issues first, and add your details to an existing report when the problem is the same. Feature ideas go to GitHub Discussions.
 
 ## Security reports
 

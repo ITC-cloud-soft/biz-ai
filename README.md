@@ -424,5 +424,5 @@ Want help connecting your own business system? We offer a free 30-minute AI-read
 
 - Declare only the tools and events the agent is allowed to use. Anything left out of the manifest is out of bounds.
 - Give each role the narrowest scope that still lets it do its job, and use `propose` delegation where a human should approve the action.
-- Keep event payloads to IDs and status values. Do not put free text in an event payload.
-- Run the validator before deployment so naming mistakes and undeclared tools are caught early.
+- Keep event payloads to IDs, dates, counts and states. Do not put free text in an event payload.
+- Run `bridge-validate manifest --strict` before deployment so naming mistakes and undeclared tools are caught early.
