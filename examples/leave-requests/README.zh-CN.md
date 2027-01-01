@@ -1,6 +1,6 @@
 # leave-requests — 接入 AI 员工的最小业务系统
 
-[English](README.md) · **简体中文**
+[English](README.md) · [日本語](README.ja.md) · **简体中文**
 
 一个业务系统接入 AI 员工，最少需要写多少代码？这个示例只用到**一个源文件（`src/app.mjs`，约 300 行）和一份清单**。
 它基于 [`@dsh-bridge/server-kit`](../../packages/server-kit)，使用工具包的内存存储，**不需要数据库**，
