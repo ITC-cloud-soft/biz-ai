@@ -1,5 +1,7 @@
 # purchase-requests — your business system speaks first
 
+**English** · [简体中文](README.zh-CN.md)
+
 ![A purchase request that waited 3 days reaches only its approver in chat; one tap approves it; the requester asks where it is and gets an answer with their own rights, another staff member is refused](../../docs/images/speaks-first-en.gif)
 
 (日本語: [`speaks-first-ja.gif`](../../docs/images/speaks-first-ja.gif) · 中文: [`speaks-first-zh.gif`](../../docs/images/speaks-first-zh.gif) · 한국어: [`speaks-first-ko.gif`](../../docs/images/speaks-first-ko.gif) · MP4: `docs/images/speaks-first-<lang>.mp4`)
