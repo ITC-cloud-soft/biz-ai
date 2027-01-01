@@ -1,6 +1,6 @@
 # @dsh-bridge/plugin-superagent-source (DSH plugin `superagent-bridge-source`)
 
-**English** · [简体中文](README.zh-CN.md)
+**English** · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
 **Your business system speaks first; people decide.** DeepSeek's [dsh-superagent](https://github.com/deepseek-ai/dsh-superagent-prototype)
 is a proactive agent on DeepSeek Harness (DSH). Out of the box it listens to two Sources: GitHub and Feishu. This plugin adds a
