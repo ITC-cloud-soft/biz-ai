@@ -10,6 +10,8 @@ permissions:
 
 jobs:
   test:
+    # Runs only in the public repository.
+    if: github.repository == 'ITC-cloud-soft/biz-ai'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:

@@ -2,7 +2,7 @@
 
 [English](README.md) · **简体中文**
 
-![采购申请已等待 3 天，只有指定审批人在聊天中收到提醒并一键批准。申请人凭自己的权限查到进度，另一名员工则无权查看。](../../docs/images/speaks-first-en.gif)
+![采购申请已等待 3 天，只有指定审批人在聊天中收到提醒并一键批准。申请人凭自己的权限查到进度，另一名员工则无权查看。](../../docs/images/speaks-first-zh.gif)
 
 （日本語：[`speaks-first-ja.gif`](../../docs/images/speaks-first-ja.gif) · 中文：[`speaks-first-zh.gif`](../../docs/images/speaks-first-zh.gif) · 한국어：[`speaks-first-ko.gif`](../../docs/images/speaks-first-ko.gif) · MP4：`docs/images/speaks-first-<lang>.mp4`）
 
