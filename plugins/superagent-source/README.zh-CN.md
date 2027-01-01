@@ -1,6 +1,6 @@
 # @dsh-bridge/plugin-superagent-source（DSH 插件 `superagent-bridge-source`）
 
-[English](README.md) · **简体中文**
+[English](README.md) · [日本語](README.ja.md) · **简体中文**
 
 **业务系统先开口，人来决定。** DeepSeek 官方的 [dsh-superagent](https://github.com/deepseek-ai/dsh-superagent-prototype) 是运行在
 DeepSeek Harness（DSH）上的主动式智能体，开箱只支持两种 Source：GitHub 和飞书。本插件增加第三种 Source kind：`bridge`。
