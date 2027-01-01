@@ -1,6 +1,6 @@
 # leave-requests — the smallest business system with AI employees
 
-**English** · [简体中文](README.zh-CN.md)
+**English** · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
 How little does a business system need to work with AI employees? This example answers with **one source file
 (`src/app.mjs`, about 300 lines) and one manifest**, on [`@dsh-bridge/server-kit`](../../packages/server-kit), with **no database**
